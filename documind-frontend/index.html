@@ -1,0 +1,53 @@
+
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    />
+
+    <meta
+      name="theme-color"
+      content="#29483e"
+    />
+
+    <meta
+      name="description"
+      content="DocuMind is an intelligent document workspace for PDF analysis, image conversion and interactive learning."
+    />
+
+    <title>DocuMind — Document Intelligence</title>
+
+    <script>
+      try {
+        const saved =
+          localStorage.getItem("documind_theme");
+
+        const theme =
+          saved === "dark" ? "dark" : "light";
+
+        document.documentElement.setAttribute(
+          "data-theme",
+          theme
+        );
+
+        document.documentElement.style.colorScheme =
+          theme;
+      } catch (error) {
+        // Use the default light theme.
+      }
+    </script>
+  </head>
+
+  <body>
+    <div id="root"></div>
+
+    <script
+      type="module"
+      src="/src/main.jsx"
+    ></script>
+  </body>
+</html>

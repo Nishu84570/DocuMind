@@ -1,0 +1,99 @@
+HELP.md
+target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+# ==============================
+# DocuMind Private Storage
+# ==============================
+/storage/
+uploads/
+*.pdf
+
+# ==============================
+# Environment and Credentials
+# ==============================
+.env
+.env.*
+!.env.example
+application-local.properties
+application-local.yml
+application-local.yaml
+application-secrets.properties
+application-secrets.yml
+*.pem
+*.key
+*.p12
+*.jks
+secrets/
+
+# ==============================
+# Frontend
+# ==============================
+node_modules/
+dist/
+dist-ssr/
+.vite/
+.cache/
+coverage/
+
+# ==============================
+# Python Test Artifacts
+# ==============================
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+*.bak
+
+# ==============================
+# Generated Benchmark Results
+# ==============================
+/tests/phase26/*_result.json
+/tests/phase26/*_partial.json
+/tests/phase26/*_metadata.json
+
+# ==============================
+# Logs and Temporary Files
+# ==============================
+*.log
+logs/
+*.tmp
+*.temp
+*.hprof
+hs_err_pid*
+.DS_Store
+Thumbs.db
+Desktop.ini
+
