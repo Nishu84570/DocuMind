@@ -36,7 +36,7 @@
 
 ### ✨ Upload Smarter. Retrieve Faster. Understand Better.
 
-**[🌟 Features](#-key-features) • [🏗️ Architecture](#-system-architecture) • [🤖 RAG](#-retrieval-augmented-generation) • [⚡ Performance](#-performance-benchmarks) • [🛠️ Tech Stack](#-technology-stack) • [🚀 Setup](#-getting-started) • [🧪 Testing](#-automated-testing)**
+**[📸 Screenshots](#-application-showcase) • [🌟 Features](#-key-features) • [🏗️ Architecture](#-system-architecture) • [🤖 RAG](#-retrieval-augmented-generation) • [⚡ Performance](#-performance-benchmarks) • [🛠️ Tech Stack](#-technology-stack) • [🚀 Setup](#-getting-started) • [🧪 Testing](#-automated-testing)**
 
 </div>
 
@@ -95,7 +95,7 @@ JWT and user-specific isolation
 
 ## 📌 Overview
 
-<img align="right" width="230" src="https://media.giphy.com/media/qgQUggAC3Pfv687qPC/giphy.gif" alt="Software development animation" />
+<img align="right" width="210" src="https://media.giphy.com/media/qgQUggAC3Pfv687qPC/giphy.gif" alt="Software development animation" />
 
 **DocuMind** is a full-stack AI-powered document intelligence platform designed to upload, process, index, analyze, and interact with PDF documents through natural language.
 
@@ -114,6 +114,136 @@ Unlike conventional PDF analysis applications that repeatedly process entire doc
 The project demonstrates practical backend engineering, AI integration, database optimization, concurrency control, memory management, fault tolerance, and full-stack application development.
 
 <br clear="both"/>
+
+---
+
+## 📸 Application Showcase
+
+<div align="center">
+
+![Showcase](https://img.shields.io/badge/Application-Live_UI_Screenshots-2563EB?style=for-the-badge)
+![Frontend](https://img.shields.io/badge/Frontend-React-0891B2?style=for-the-badge&logo=react&logoColor=white)
+![Experience](https://img.shields.io/badge/Experience-Interactive_Workspace-7C3AED?style=for-the-badge)
+
+### ✨ Explore DocuMind
+
+A visual walkthrough of the application interface, AI-powered document conversations, PDF conversion, and application statistics.
+
+</div>
+
+---
+
+### 🖥️ DocuMind Application Overview
+
+<div align="center">
+
+![Overview](https://img.shields.io/badge/01-Application_Overview-2563EB?style=for-the-badge)
+
+<img src="docs/screenshots/documind-overview.png" width="100%" alt="DocuMind application overview" />
+
+<br/>
+
+**An integrated platform for intelligent document processing.**
+
+</div>
+
+---
+
+### 💬 AI Document Chat Workspace
+
+<div align="center">
+
+![AI Chat](https://img.shields.io/badge/02-AI_Document_Chat-7C3AED?style=for-the-badge&logo=googlegemini&logoColor=white)
+
+<img src="docs/screenshots/ai-chat-overview.png" width="100%" alt="DocuMind AI document chat workspace" />
+
+<br/>
+
+**Interact with PDF documents through natural language conversations.**
+
+</div>
+
+---
+
+### 🤖 Intelligent AI Responses
+
+<div align="center">
+
+![AI Response](https://img.shields.io/badge/03-Gemini_AI_Response-0891B2?style=for-the-badge)
+
+<img src="docs/screenshots/ai-response.png" width="100%" alt="DocuMind AI generated response" />
+
+<br/>
+
+**Document intelligence powered by Gemini and retrieved document context.**
+
+</div>
+
+---
+
+### 🖼️ Image-to-PDF Conversion
+
+<div align="center">
+
+![Converter](https://img.shields.io/badge/04-Image_to_PDF_Converter-EA580C?style=for-the-badge)
+
+<img src="docs/screenshots/image-converter.png" width="100%" alt="DocuMind image to PDF conversion interface" />
+
+<br/>
+
+**Convert image-based content into PDF documents through an interactive interface.**
+
+</div>
+
+---
+
+### 📊 Application Statistics
+
+<div align="center">
+
+![Statistics](https://img.shields.io/badge/05-Application_Statistics-16A34A?style=for-the-badge)
+
+<img src="docs/screenshots/stats.png" width="100%" alt="DocuMind application statistics" />
+
+<br/>
+
+**A visual overview of application statistics.**
+
+</div>
+
+---
+
+<div align="center">
+
+### 🎨 Application Experience
+
+<table>
+<tr>
+<td align="center" width="33%">
+<h2>⚛️</h2>
+<b>React Interface</b>
+<br/>
+Interactive document workflows
+</td>
+<td align="center" width="33%">
+<h2>🧠</h2>
+<b>AI Intelligence</b>
+<br/>
+Document-grounded conversations
+</td>
+<td align="center" width="33%">
+<h2>⚡</h2>
+<b>Optimized Backend</b>
+<br/>
+Reusable document preparation
+</td>
+</tr>
+</table>
+
+</div>
+
+> [!NOTE]
+> The screenshots showcase the application interface. Performance measurements and automated testing results are documented separately below.
 
 ---
 
@@ -357,51 +487,51 @@ DocuMind follows a layered full-stack architecture that separates user interacti
 ```mermaid
 flowchart TD
 
-    U["👤 User"]
-    FE["⚛️ React Frontend"]
-    API["🌐 Spring Boot REST APIs"]
-    SEC["🔐 JWT Security Filter"]
+    U["User"]
+    FE["React Frontend"]
+    API["Spring Boot REST APIs"]
+    SEC["JWT Security Filter"]
 
     U --> FE --> API --> SEC
 
-    SEC --> UP["📤 Chunked Upload Engine"]
-    SEC --> PREP["⚙️ Document Preparation"]
-    SEC --> CHAT["💬 Document Chat"]
-    SEC --> IMG["🖼️ Image to PDF"]
+    SEC --> UP["Chunked Upload Engine"]
+    SEC --> PREP["Document Preparation"]
+    SEC --> CHAT["Document Chat"]
+    SEC --> IMG["Image to PDF"]
 
-    UP --> FS[("📁 Document Storage")]
+    UP --> FS[("Document Storage")]
     PREP --> FS
 
-    PREP --> PDF["📄 PDFBox Extraction"]
-    PDF --> CACHE["⚡ Bounded Text Cache"]
-    PDF --> CHUNK["🧩 Document Chunking"]
+    PREP --> PDF["PDFBox Extraction"]
+    PDF --> CACHE["Bounded Text Cache"]
+    PDF --> CHUNK["Document Chunking"]
 
-    CHUNK --> DB[("🐘 PostgreSQL Document Index")]
+    CHUNK --> DB[("PostgreSQL Document Index")]
 
-    CHAT --> QUERY["🧠 Query Planning"]
-    QUERY --> RET["🔎 Document Retrieval"]
+    CHAT --> QUERY["Query Planning"]
+    QUERY --> RET["Document Retrieval"]
 
     RET --> DB
-    RET --> CTX["📚 Bounded Retrieved Context"]
+    RET --> CTX["Bounded Retrieved Context"]
 
-    CTX --> REL["🛡️ AI Reliability Layer"]
+    CTX --> REL["AI Reliability Layer"]
 
-    REL --> PRIMARY["✨ Gemini Flash-Lite"]
-    PRIMARY -->|Eligible Failure| FALLBACK["🤖 Gemini Flash"]
+    REL --> PRIMARY["Gemini Flash-Lite"]
+    PRIMARY -->|Eligible Failure| FALLBACK["Gemini Flash"]
 
-    PRIMARY --> SSE["🌊 SSE Streaming"]
+    PRIMARY --> SSE["SSE Streaming"]
     FALLBACK --> SSE
 
     SSE --> FE
 
     classDef user fill:#1E3A8A,stroke:#60A5FA,color:#FFFFFF
-    classDef frontend fill:#0891B2,stroke:#22D3EE,color:#FFFFFF
-    classDef security fill:#DC2626,stroke:#F87171,color:#FFFFFF
-    classDef service fill:#2563EB,stroke:#60A5FA,color:#FFFFFF
-    classDef processing fill:#7C3AED,stroke:#C4B5FD,color:#FFFFFF
+    classDef frontend fill:#0E7490,stroke:#22D3EE,color:#FFFFFF
+    classDef security fill:#B91C1C,stroke:#F87171,color:#FFFFFF
+    classDef service fill:#1D4ED8,stroke:#60A5FA,color:#FFFFFF
+    classDef processing fill:#6D28D9,stroke:#C4B5FD,color:#FFFFFF
     classDef storage fill:#0F766E,stroke:#5EEAD4,color:#FFFFFF
     classDef cache fill:#15803D,stroke:#4ADE80,color:#FFFFFF
-    classDef ai fill:#9333EA,stroke:#D8B4FE,color:#FFFFFF
+    classDef ai fill:#7E22CE,stroke:#D8B4FE,color:#FFFFFF
     classDef streaming fill:#0369A1,stroke:#38BDF8,color:#FFFFFF
 
     class U user
@@ -451,15 +581,15 @@ Instead of requiring an entire large document to be loaded into application memo
 ```mermaid
 flowchart TD
 
-    A["📄 Large PDF"]
-    B["⚙️ Create Upload Session"]
-    C["📦 Split into 8 MiB Chunks"]
-    D["📤 Upload Chunks"]
-    E["💾 Persist Upload Progress"]
+    A["Large PDF"]
+    B["Create Upload Session"]
+    C["Split into 8 MiB Chunks"]
+    D["Upload Chunks"]
+    E["Persist Upload Progress"]
     F{"All Chunks Received?"}
-    G["🔄 Finalize Document"]
-    H["🔐 Validate and Store PDF"]
-    I["🧠 Document Preparation"]
+    G["Finalize Document"]
+    H["Validate and Store PDF"]
+    I["Document Preparation"]
 
     A --> B --> C --> D --> E --> F
 
@@ -469,9 +599,9 @@ flowchart TD
     G --> H --> I
 
     classDef source fill:#1D4ED8,stroke:#60A5FA,color:#FFFFFF
-    classDef upload fill:#0891B2,stroke:#22D3EE,color:#FFFFFF
+    classDef upload fill:#0E7490,stroke:#22D3EE,color:#FFFFFF
     classDef storage fill:#0F766E,stroke:#5EEAD4,color:#FFFFFF
-    classDef decision fill:#B45309,stroke:#FBBF24,color:#FFFFFF
+    classDef decision fill:#92400E,stroke:#FBBF24,color:#FFFFFF
     classDef success fill:#15803D,stroke:#4ADE80,color:#FFFFFF
 
     class A,B source
@@ -534,17 +664,17 @@ The retrieval pipeline combines persistent document indexes, page-aware chunks, 
 ```mermaid
 flowchart TD
 
-    A["📄 PDF Document"]
-    B["📖 Text Extraction"]
-    C["🧩 Page-Aware Chunking"]
-    D[("🐘 PostgreSQL Index")]
+    A["PDF Document"]
+    B["Text Extraction"]
+    C["Page-Aware Chunking"]
+    D[("PostgreSQL Index")]
 
-    E["👤 User Question"]
-    F["🧠 Query Planner"]
-    G["🔎 Relevant Chunk Retrieval"]
-    H["📚 Bounded Context"]
-    I["🤖 Gemini AI"]
-    J["🌊 Streaming Response"]
+    E["User Question"]
+    F["Query Planner"]
+    G["Relevant Chunk Retrieval"]
+    H["Bounded Context"]
+    I["Gemini AI"]
+    J["Streaming Response"]
 
     A --> B --> C --> D
 
@@ -554,11 +684,11 @@ flowchart TD
 
     G --> H --> I --> J
 
-    classDef document fill:#2563EB,stroke:#60A5FA,color:#FFFFFF
-    classDef extraction fill:#0891B2,stroke:#22D3EE,color:#FFFFFF
+    classDef document fill:#1D4ED8,stroke:#60A5FA,color:#FFFFFF
+    classDef extraction fill:#0E7490,stroke:#22D3EE,color:#FFFFFF
     classDef database fill:#0F766E,stroke:#5EEAD4,color:#FFFFFF
-    classDef query fill:#4F46E5,stroke:#818CF8,color:#FFFFFF
-    classDef ai fill:#7C3AED,stroke:#C4B5FD,color:#FFFFFF
+    classDef query fill:#4338CA,stroke:#818CF8,color:#FFFFFF
+    classDef ai fill:#6D28D9,stroke:#C4B5FD,color:#FFFFFF
     classDef result fill:#15803D,stroke:#4ADE80,color:#FFFFFF
 
     class A document
@@ -614,44 +744,165 @@ Selective retrieval helps avoid repeatedly sending the entire indexed document t
 
 ![Streaming](https://img.shields.io/badge/Streaming-Server_Sent_Events-0891B2?style=for-the-badge)
 ![AI](https://img.shields.io/badge/AI-Gemini-8B5CF6?style=for-the-badge)
+![Communication](https://img.shields.io/badge/Communication-Incremental_Response-2563EB?style=for-the-badge)
 
 </div>
 
+DocuMind uses Server-Sent Events to deliver AI-generated responses incrementally.
+
+The frontend can render incoming response fragments instead of waiting for the complete AI response.
+
+### 🔄 Streaming Sequence Diagram
+
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"background":"#FFFFFF","mainBkg":"#FFFFFF","primaryColor":"#DBEAFE","primaryTextColor":"#111827","primaryBorderColor":"#2563EB","secondaryColor":"#EDE9FE","tertiaryColor":"#ECFDF5","lineColor":"#334155","textColor":"#111827","actorBkg":"#DBEAFE","actorBorder":"#2563EB","actorTextColor":"#111827","actorLineColor":"#64748B","signalColor":"#334155","signalTextColor":"#111827","labelBoxBkgColor":"#EDE9FE","labelBoxBorderColor":"#7C3AED","labelTextColor":"#111827","loopTextColor":"#111827","noteBkgColor":"#FEF3C7","noteBorderColor":"#D97706","noteTextColor":"#111827","activationBkgColor":"#C4B5FD","activationBorderColor":"#7C3AED","sequenceNumberColor":"#FFFFFF","fontSize":"14px"},"sequence":{"mirrorActors":false,"useMaxWidth":true,"diagramMarginX":20,"diagramMarginY":20,"actorMargin":50,"messageMargin":35}}}%%
 sequenceDiagram
 
     autonumber
 
-    actor U as 👤 User
-    participant F as ⚛️ React Frontend
-    participant B as ⚙️ Spring Boot
-    participant D as 🗄️ PostgreSQL
-    participant AI as 🤖 Gemini
-
-    U->>F: Ask document question
-    F->>B: Authenticated request
+    actor U as User
+    participant F as React Frontend
+    participant B as Spring Boot
+    participant D as PostgreSQL
+    participant AI as Gemini AI
 
     rect rgb(219, 234, 254)
-        B->>D: Retrieve relevant document chunks
-        D-->>B: Return document context
+        Note over U,B: Authenticated document request
+        U->>F: Ask document question
+        F->>B: Send authenticated request
+        activate B
+    end
+
+    rect rgb(224, 231, 255)
+        Note over B,D: Retrieve relevant context
+        B->>D: Search document index
+        activate D
+        D-->>B: Return relevant document chunks
+        deactivate D
     end
 
     rect rgb(237, 233, 254)
+        Note over B,AI: AI response generation
         B->>AI: Submit bounded context and question
+        activate AI
     end
 
-    loop Incremental response
-        AI-->>B: Generated response fragment
-        B-->>F: SSE event
-        F-->>U: Render response incrementally
+    rect rgb(220, 252, 231)
+        loop Incremental response streaming
+            AI-->>B: Generated response fragment
+            B-->>F: Send SSE event
+            F-->>U: Render incoming text
+        end
     end
+
+    AI-->>B: Generation completed
+    deactivate AI
 
     B-->>F: Complete stream
+    deactivate B
+
+    F-->>U: Display completed response
 ```
 
-The diagram represents the conceptual retrieved-context streaming workflow.
+---
 
-Server-Sent Events allow the frontend to receive generated response fragments incrementally instead of waiting for the entire response to finish.
+### ⚡ Streaming Data Flow
+
+```mermaid
+flowchart TD
+
+    A["User Question"]
+    B["React Chat Interface"]
+    C["Authenticated Spring Boot Request"]
+    D["Document Retrieval Engine"]
+    E[("PostgreSQL Document Index")]
+    F["Bounded Document Context"]
+    G["Gemini AI"]
+    H["Generated Response Fragments"]
+    I["Server-Sent Events"]
+    J["Incremental UI Rendering"]
+    K["Completed AI Response"]
+
+    A --> B --> C --> D
+    D --> E
+    E --> F
+    F --> G --> H --> I --> J --> K
+
+    classDef user fill:#1E40AF,stroke:#60A5FA,color:#FFFFFF,stroke-width:2px
+    classDef frontend fill:#0E7490,stroke:#22D3EE,color:#FFFFFF,stroke-width:2px
+    classDef backend fill:#4338CA,stroke:#818CF8,color:#FFFFFF,stroke-width:2px
+    classDef database fill:#0F766E,stroke:#5EEAD4,color:#FFFFFF,stroke-width:2px
+    classDef ai fill:#6D28D9,stroke:#C4B5FD,color:#FFFFFF,stroke-width:2px
+    classDef stream fill:#0369A1,stroke:#38BDF8,color:#FFFFFF,stroke-width:2px
+    classDef success fill:#15803D,stroke:#4ADE80,color:#FFFFFF,stroke-width:2px
+
+    class A user
+    class B,J frontend
+    class C,D backend
+    class E database
+    class F,G ai
+    class H,I stream
+    class K success
+```
+
+### 🧩 Streaming Components
+
+| Component | Responsibility |
+|:---|:---|
+| 👤 User | Submits a document-related question |
+| ⚛️ React Frontend | Sends requests and renders incoming text |
+| 🔐 Spring Security | Authenticates protected document requests |
+| ⚙️ Spring Boot | Coordinates retrieval and AI execution |
+| 🗄️ PostgreSQL | Provides relevant indexed document content |
+| 🧠 Context Builder | Constructs bounded document context |
+| 🤖 Gemini | Generates the AI response |
+| 🌊 SSE | Delivers incremental response fragments |
+
+### 🚀 Streaming Benefits
+
+<table>
+<tr>
+<td align="center" width="25%">
+<h2>⚡</h2>
+<b>Incremental Delivery</b>
+<br/>
+Receive generated text progressively
+</td>
+<td align="center" width="25%">
+<h2>💬</h2>
+<b>Interactive Chat</b>
+<br/>
+Render incoming response fragments
+</td>
+<td align="center" width="25%">
+<h2>🧠</h2>
+<b>Bounded Context</b>
+<br/>
+Use selected document content
+</td>
+<td align="center" width="25%">
+<h2>🛡️</h2>
+<b>Controlled Execution</b>
+<br/>
+Manage AI requests and failures
+</td>
+</tr>
+</table>
+
+### 📋 Streaming Workflow Summary
+
+| Stage | Operation |
+|:---:|:---|
+| 1 | User submits a document question |
+| 2 | Frontend sends an authenticated request |
+| 3 | Backend retrieves relevant document chunks |
+| 4 | Bounded context and question are sent to Gemini |
+| 5 | Generated fragments are delivered through SSE |
+| 6 | Frontend renders the response incrementally |
+| 7 | Stream completes |
+
+> [!NOTE]
+> These diagrams describe the conceptual retrieved-context streaming workflow. SSE provides incremental delivery but does not itself guarantee faster AI inference.
 
 ---
 
@@ -863,13 +1114,13 @@ Reuse eligible remote file references
 ```mermaid
 flowchart TD
 
-    A["📄 Document Preparation Request"]
+    A["Document Preparation Request"]
     B{"Valid Persistent Index Exists?"}
-    C["⚡ Reuse Existing Index"]
-    D["📖 Extract Document Text"]
-    E["🧩 Generate Document Chunks"]
-    F["🗄️ Persist Document Index"]
-    G["✅ Document Ready"]
+    C["Reuse Existing Index"]
+    D["Extract Document Text"]
+    E["Generate Document Chunks"]
+    F[("Persist Document Index")]
+    G["Document Ready"]
 
     A --> B
 
@@ -879,10 +1130,10 @@ flowchart TD
     C --> G
     D --> E --> F --> G
 
-    classDef request fill:#2563EB,stroke:#60A5FA,color:#FFFFFF
-    classDef decision fill:#B45309,stroke:#FBBF24,color:#FFFFFF
+    classDef request fill:#1D4ED8,stroke:#60A5FA,color:#FFFFFF
+    classDef decision fill:#92400E,stroke:#FBBF24,color:#FFFFFF
     classDef hit fill:#15803D,stroke:#4ADE80,color:#FFFFFF
-    classDef process fill:#7C3AED,stroke:#C4B5FD,color:#FFFFFF
+    classDef process fill:#6D28D9,stroke:#C4B5FD,color:#FFFFFF
     classDef database fill:#0F766E,stroke:#5EEAD4,color:#FFFFFF
 
     class A request
@@ -927,14 +1178,15 @@ flowchart TD
 ```mermaid
 flowchart TD
 
-    A["🤖 AI Request"]
+    A["AI Request"]
     B{"Concurrency Permit Available?"}
-    C["🚦 Controlled Rejection"]
-    D["✨ Primary Gemini Model"]
+    C["Controlled Rejection"]
+    D["Primary Gemini Model"]
     E{"Request Successful?"}
-    F["✅ Return Response"]
-    G["🔄 Fallback Gemini Model"]
-    H["📋 Response or Controlled Failure"]
+    F["Return Response"]
+    G["Fallback Gemini Model"]
+    H["Response or Controlled Failure"]
+    I["Controlled Failure"]
 
     A --> B
 
@@ -945,20 +1197,23 @@ flowchart TD
 
     E -->|Yes| F
     E -->|Eligible Failure| G
+    E -->|Other Failure| I
 
     G --> H
 
-    classDef request fill:#2563EB,stroke:#60A5FA,color:#FFFFFF
-    classDef decision fill:#B45309,stroke:#FBBF24,color:#FFFFFF
-    classDef failure fill:#DC2626,stroke:#F87171,color:#FFFFFF
-    classDef ai fill:#7C3AED,stroke:#C4B5FD,color:#FFFFFF
+    classDef request fill:#1D4ED8,stroke:#60A5FA,color:#FFFFFF
+    classDef decision fill:#92400E,stroke:#FBBF24,color:#FFFFFF
+    classDef failure fill:#B91C1C,stroke:#F87171,color:#FFFFFF
+    classDef ai fill:#6D28D9,stroke:#C4B5FD,color:#FFFFFF
     classDef success fill:#15803D,stroke:#4ADE80,color:#FFFFFF
+    classDef result fill:#334155,stroke:#94A3B8,color:#FFFFFF
 
     class A request
     class B,E decision
-    class C failure
+    class C,I failure
     class D,G ai
-    class F,H success
+    class F success
+    class H result
 ```
 
 ### 🤖 AI Model Routing
@@ -1090,41 +1345,49 @@ flowchart TD
 ├── ☕ src/
 │   ├── main/
 │   │   ├── java/documind/
-│   │   │   ├── ⚙️ config/
-│   │   │   ├── 🌐 controller/
-│   │   │   ├── 📋 dto/
-│   │   │   ├── 📦 entity/
-│   │   │   ├── 🗄️ repository/
-│   │   │   ├── 🔐 security/
-│   │   │   └── ⚙️ service/
+│   │   │   ├── config/
+│   │   │   ├── controller/
+│   │   │   ├── dto/
+│   │   │   ├── entity/
+│   │   │   ├── repository/
+│   │   │   ├── security/
+│   │   │   └── service/
 │   │   │
 │   │   └── resources/
-│   │       └── application.properties
+│   │       └── application.properties (local configuration)
 │   │
-│   └── 🧪 test/
+│   └── test/
 │       └── java/documind/
 │
 ├── ⚛️ documind-frontend/
 │   ├── src/
-│   │   ├── 🌐 api/
-│   │   ├── 🧩 components/
-│   │   ├── 👤 context/
-│   │   ├── 🪝 hooks/
-│   │   ├── 📄 pages/
-│   │   └── 🎨 styles/
+│   │   ├── api/
+│   │   ├── components/
+│   │   ├── context/
+│   │   ├── hooks/
+│   │   ├── pages/
+│   │   └── styles/
 │   │
 │   ├── package.json
 │   └── vite.config.js
 │
+├── 📸 docs/
+│   └── screenshots/
+│       ├── ai-chat-overview.png
+│       ├── ai-response.png
+│       ├── documind-overview.png
+│       ├── image-converter.png
+│       └── stats.png
+│
 ├── 🧪 tests/
 │   └── phase26/
 │
-├── 📁 .mvn/
-├── 🛡️ .gitignore
-├── 📜 mvnw
-├── 📜 mvnw.cmd
-├── 📦 pom.xml
-└── 📖 README.md
+├── .mvn/
+├── .gitignore
+├── mvnw
+├── mvnw.cmd
+├── pom.xml
+└── README.md
 ```
 
 The tree highlights the major application directories in the development project.
@@ -1190,7 +1453,7 @@ For production environments, use a dedicated database account with appropriate p
 
 ### 🔐 Step 3: Configure Environment Variables
 
-The backend reads sensitive configuration from environment variables.
+The backend uses environment-based sensitive configuration.
 
 | Variable | Description |
 |:---|:---|
@@ -1229,6 +1492,8 @@ $rng.GetBytes($bytes)
 $env:JWT_SECRET = [Convert]::ToBase64String($bytes)
 
 $rng.Dispose()
+
+$env:SERVER_PORT = "8080"
 ```
 
 Keep the same terminal open when starting the backend.
@@ -1241,7 +1506,7 @@ Keep the same terminal open when starting the backend.
 > [!CAUTION]
 > Never commit actual database passwords, JWT signing secrets, Gemini API keys, private PDFs, or sensitive configuration files.
 >
-> If private application configuration is excluded from the repository, provide the required local configuration before starting the backend.
+> If private application configuration is excluded from the repository, provide the required compatible local Spring Boot configuration before starting the backend. Environment variables alone may not replace all required application properties.
 
 ---
 
@@ -1310,6 +1575,40 @@ Production assets are generated in:
 
 ```text
 documind-frontend/dist/
+```
+
+---
+
+### 🔄 Local Development Workflow
+
+```mermaid
+flowchart TD
+
+    A["Clone Repository"]
+    B["Configure PostgreSQL"]
+    C["Configure Local Application Settings"]
+    D["Set Environment Variables"]
+    E["Start Spring Boot Backend"]
+    F["Install Frontend Dependencies"]
+    G["Start React Frontend"]
+    H["Open Application"]
+
+    A --> B --> C --> D --> E
+    A --> F --> G
+    E --> H
+    G --> H
+
+    classDef setup fill:#1D4ED8,stroke:#60A5FA,color:#FFFFFF
+    classDef database fill:#0F766E,stroke:#5EEAD4,color:#FFFFFF
+    classDef backend fill:#15803D,stroke:#4ADE80,color:#FFFFFF
+    classDef frontend fill:#6D28D9,stroke:#C4B5FD,color:#FFFFFF
+    classDef ready fill:#0369A1,stroke:#38BDF8,color:#FFFFFF
+
+    class A,C,D setup
+    class B database
+    class E backend
+    class F,G frontend
+    class H ready
 ```
 
 ---
@@ -1388,7 +1687,7 @@ Errors: 0
 Skipped: 0
 
 -------------------------------------------------------
-                 BUILD SUCCESS
+                  BUILD SUCCESS
 -------------------------------------------------------
 ```
 
@@ -1424,7 +1723,7 @@ Skipped: 0
 </div>
 
 | Metric | Result |
-|:---|---:|
+|:---|:---:|
 | Total automated Java tests | **110** |
 | Passed | **110** |
 | Failed | **0** |
@@ -1523,18 +1822,18 @@ python -m pip install requests psycopg2-binary
 ```mermaid
 flowchart TD
 
-    A["👤 User Login"]
-    B["🔐 Authentication Service"]
-    C["🔒 Verify Password Hash"]
+    A["User Login"]
+    B["Authentication Service"]
+    C["Verify Password Hash"]
     D{"Credentials Valid?"}
-    E["🔑 Generate JWT"]
-    F["❌ Authentication Failure"]
-    G["⚛️ Authenticated Client"]
-    H["🌐 Protected Document Request"]
-    I["🛡️ JWT Security Filter"]
+    E["Generate JWT"]
+    F["Authentication Failure"]
+    G["Authenticated Client"]
+    H["Protected Document Request"]
+    I["JWT Security Filter"]
     J{"Authorized Document Access?"}
-    K["📄 Document Service"]
-    L["🚫 Reject Request"]
+    K["Document Service"]
+    L["Reject Request"]
 
     A --> B --> C --> D
 
@@ -1546,11 +1845,11 @@ flowchart TD
     J -->|Yes| K
     J -->|No| L
 
-    classDef user fill:#2563EB,stroke:#60A5FA,color:#FFFFFF
-    classDef security fill:#7C3AED,stroke:#C4B5FD,color:#FFFFFF
-    classDef decision fill:#B45309,stroke:#FBBF24,color:#FFFFFF
+    classDef user fill:#1D4ED8,stroke:#60A5FA,color:#FFFFFF
+    classDef security fill:#6D28D9,stroke:#C4B5FD,color:#FFFFFF
+    classDef decision fill:#92400E,stroke:#FBBF24,color:#FFFFFF
     classDef success fill:#15803D,stroke:#4ADE80,color:#FFFFFF
-    classDef failure fill:#DC2626,stroke:#F87171,color:#FFFFFF
+    classDef failure fill:#B91C1C,stroke:#F87171,color:#FFFFFF
 
     class A,G,H user
     class B,C,E,I security
@@ -1591,16 +1890,22 @@ Before production deployment:
 - Rotate exposed credentials.
 - Review document storage and retention policies.
 
+> [!CAUTION]
+> Removing sensitive configuration files from the latest repository version does not automatically remove their contents from earlier Git commits. Previously exposed credentials should be rotated.
+
 ---
 
 ## ⚙️ Engineering Concepts Demonstrated
 
 <div align="center">
 
-![OOP](https://img.shields.io/badge/Object_Oriented_Programming-ED8B00?style=for-the-badge)
-![Concurrency](https://img.shields.io/badge/Concurrency-0891B2?style=for-the-badge)
-![Caching](https://img.shields.io/badge/Caching-16A34A?style=for-the-badge)
-![RAG](https://img.shields.io/badge/RAG-7C3AED?style=for-the-badge)
+![OOP](https://img.shields.io/badge/OOP-Object_Oriented_Programming-2563EB?style=for-the-badge)
+![DBMS](https://img.shields.io/badge/DBMS-Database_Engineering-4169E1?style=for-the-badge)
+![Concurrency](https://img.shields.io/badge/Concurrency-Controlled_Execution-7C3AED?style=for-the-badge)
+
+![System Design](https://img.shields.io/badge/System_Design-Modular_Architecture-0891B2?style=for-the-badge)
+![Performance](https://img.shields.io/badge/Performance-Optimization-16A34A?style=for-the-badge)
+![Security](https://img.shields.io/badge/Security-JWT_Authentication-DC2626?style=for-the-badge)
 
 </div>
 
