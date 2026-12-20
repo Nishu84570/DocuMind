@@ -259,41 +259,7 @@ flowchart TD
 | Axios | API communication |
 | Maven | Dependency management |
 
----
 
-## 📁 Project Structure
-
-```text
-DocuMind/
-│
-├── src/
-│   └── main/
-│       ├── java/documind/
-│       │   ├── config/
-│       │   ├── controller/
-│       │   ├── dto/
-│       │   ├── entity/
-│       │   ├── repository/
-│       │   ├── security/
-│       │   └── service/
-│       │
-│       └── resources/
-│
-├── documind-frontend/
-│   ├── src/
-│   ├── package.json
-│   └── vite.config.js
-│
-├── docs/
-│   └── screenshots/
-│
-├── pom.xml
-├── mvnw
-├── mvnw.cmd
-└── README.md
-```
-
----
 
 ## 🔌 REST API Endpoints
 
@@ -314,11 +280,6 @@ DocuMind/
 
 Protected endpoints require a valid JWT.
 
-```http
-Authorization: Bearer YOUR_ACCESS_TOKEN
-```
-
----
 
 <a id="getting-started"></a>
 
@@ -357,9 +318,6 @@ CREATE DATABASE documind_db;
 
 > [!NOTE]
 > Configure the required environment variables and local `application.properties` before starting the backend.
-
-> [!CAUTION]
-> Never commit database credentials, JWT secrets, or API keys to GitHub.
 
 ### ☕ Step 4: Start Backend
 
