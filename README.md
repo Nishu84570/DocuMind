@@ -988,68 +988,6 @@ Previously recorded local benchmark:
 </tr>
 </table>
 
-</div>
-
-### 📊 Latency Comparison
-
-```mermaid
-xychart-beta
-    title "Server-Side Document Preparation Latency"
-    x-axis ["Cold Preparation", "Warm Preparation"]
-    y-axis "Latency (ms)" 0 --> 800
-    bar [709, 3.4]
-```
-
-### 📈 Benchmark Results
-
-| Metric | Reported Result |
-|:---|---:|
-| 🐢 Cold server-side preparation latency | **709 ms** |
-| ⚡ Average cached preparation latency | **3.4 ms** |
-| 🚀 Observed speedup | **208.53×** |
-| 📉 Calculated latency reduction | **99.52%** |
-| 🔄 Repeated warm-cache requests | **10** |
-| 📄 Benchmark document size | **4 pages** |
-| 🧩 Indexed document chunks | **4** |
-
-### 🧮 Performance Calculation
-
-#### Speedup
-
-```text
-Speedup = Cold latency / Average warm latency
-
-        = 709 / 3.4
-
-        = 208.53x
-```
-
-#### Latency Reduction
-
-```text
-Latency reduction = ((Cold - Warm) / Cold) × 100
-
-                  = ((709 - 3.4) / 709) × 100
-
-                  = 99.52%
-```
-
-<div align="center">
-
-![Cold](https://img.shields.io/badge/Cold_Preparation-709_ms-EF4444?style=for-the-badge)
-
-⬇️
-
-![Warm](https://img.shields.io/badge/Warm_Preparation-3.4_ms-22C55E?style=for-the-badge)
-
-</div>
-
-> [!IMPORTANT]
-> The benchmark measures the server-side document preparation execution path using a four-page document with four indexed chunks and ten repeated warm-cache requests.
->
-> It does not represent a 208.53× improvement in Gemini inference, document upload throughput, or overall application performance.
-
----
 
 ### 🔬 Benchmark Methodology
 
@@ -1238,9 +1176,6 @@ flowchart TD
 | 🔄 Model fallback | Route eligible failures to another model |
 | ⌛ Adaptive timeout | Control request execution duration |
 
-> [!NOTE]
-> Both configured AI models use the Gemini provider. This is multi-model fallback, not independent multi-provider failover.
-
 ---
 
 ## 🛠️ Technology Stack
@@ -1254,10 +1189,6 @@ flowchart TD
 ### ⚛️ Frontend Technologies
 
 <img src="https://skillicons.dev/icons?i=react,js,html,css,vite&theme=dark" />
-
-### 🧪 Testing and Development
-
-<img src="https://skillicons.dev/icons?i=py,git,github,vscode&theme=dark" />
 
 </div>
 
@@ -1318,24 +1249,6 @@ flowchart TD
 | SHA-256 | Document content fingerprinting |
 | Server-Sent Events | Incremental response streaming |
 
-### 🧪 Testing and Development
-
-![JUnit](https://img.shields.io/badge/JUnit-25A162?style=for-the-badge&logo=junit5&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![Maven](https://img.shields.io/badge/Maven-C71A36?style=for-the-badge&logo=apachemaven&logoColor=white)
-![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white)
-![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)
-
-- JUnit
-- Spring Boot Test
-- Python
-- Requests
-- PostgreSQL Python drivers
-- Maven Wrapper
-- Git
-- GitHub
-
----
 
 ## 📁 Project Structure
 
@@ -1659,154 +1572,6 @@ Refer to the backend controller classes and DTOs for exact request schemas, resp
 
 ---
 
-## 🧪 Automated Testing
-
-<div align="center">
-
-![Tests](https://img.shields.io/badge/Tests-110%2F110_Passed-16A34A?style=for-the-badge)
-![Failures](https://img.shields.io/badge/Failures-0-22C55E?style=for-the-badge)
-![Errors](https://img.shields.io/badge/Errors-0-22C55E?style=for-the-badge)
-![Build](https://img.shields.io/badge/Local_Build-SUCCESS-16A34A?style=for-the-badge)
-
-<br/>
-
-<img width="150" src="https://media.giphy.com/media/26u4cqiYI30juCOGY/giphy.gif" alt="Successful testing celebration" />
-
-</div>
-
-### 📊 Latest Recorded Maven Test Result
-
-```text
--------------------------------------------------------
-                   T E S T S
--------------------------------------------------------
-
-Tests run: 110
-Failures: 0
-Errors: 0
-Skipped: 0
-
--------------------------------------------------------
-                  BUILD SUCCESS
--------------------------------------------------------
-```
-
-### 🎯 Test Summary
-
-<div align="center">
-
-<table>
-<tr>
-<td align="center" width="25%">
-<h1>🧪</h1>
-<h2>110</h2>
-<b>Total Tests</b>
-</td>
-<td align="center" width="25%">
-<h1>✅</h1>
-<h2>110</h2>
-<b>Passed</b>
-</td>
-<td align="center" width="25%">
-<h1>❌</h1>
-<h2>0</h2>
-<b>Failures</b>
-</td>
-<td align="center" width="25%">
-<h1>🎯</h1>
-<h2>100%</h2>
-<b>Pass Rate</b>
-</td>
-</tr>
-</table>
-
-</div>
-
-| Metric | Result |
-|:---|:---:|
-| Total automated Java tests | **110** |
-| Passed | **110** |
-| Failed | **0** |
-| Errors | **0** |
-| Skipped | **0** |
-| Recorded test pass rate | **100%** |
-
-> [!NOTE]
-> The test pass rate does not represent code coverage or complete production end-to-end validation.
-
-### 🔬 Tested Components
-
-| Component | Included in Test Suite |
-|:---|:---:|
-| Application context initialization | ✅ |
-| Chunked upload service | ✅ |
-| Document retrieval service | ✅ |
-| Document storage service | ✅ |
-| File validation service | ✅ |
-| Image-to-PDF conversion | ✅ |
-| Large PDF text extraction | ✅ |
-| Quality-aware PDF text extraction | ✅ |
-| Cache isolation and invalidation | ✅ |
-
----
-
-### 🪟 Run Java Tests on Windows
-
-```powershell
-./mvnw.cmd test
-```
-
-### 🐧 Run Java Tests on Linux or macOS
-
-```bash
-./mvnw test
-```
-
-Database and required environment variables should be configured before running the application test suite.
-
----
-
-### 🐍 Integration and Performance Testing
-
-<div align="center">
-
-![Python](https://img.shields.io/badge/Python-Integration_Testing-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![Database](https://img.shields.io/badge/Database-Integrity_Validation-4169E1?style=for-the-badge)
-
-</div>
-
-Additional Python scripts are available under:
-
-```text
-tests/phase26/
-```
-
-These scripts cover:
-
-- 📄 Document preparation
-- 🗄️ Database integrity
-- ⚡ Cache performance
-- 💾 Persistent document indexing
-- 🌊 Response streaming
-- 🔐 Security validation
-- 📤 Large file uploads
-- 🧠 RAG validation
-
-Install Python dependencies as required:
-
-```bash
-python -m pip install requests psycopg2-binary
-```
-
-> [!IMPORTANT]
-> Some integration scripts require previously generated test metadata, PDF fixtures, database records, or earlier test reports.
->
-> The restart benchmark also contains environment-specific process IDs that must be updated before execution.
->
-> Private PDFs and generated test reports are intentionally excluded from version control.
-
----
-
 ## 🔐 Security Considerations
 
 <div align="center">
@@ -1890,9 +1655,6 @@ Before production deployment:
 - Rotate exposed credentials.
 - Review document storage and retention policies.
 
-> [!CAUTION]
-> Removing sensitive configuration files from the latest repository version does not automatically remove their contents from earlier Git commits. Previously exposed credentials should be rotated.
-
 ---
 
 ## ⚙️ Engineering Concepts Demonstrated
@@ -1951,11 +1713,6 @@ Before production deployment:
 | 🧪 Automated load and stress testing | 🔜 Planned |
 | 🗄️ Production-grade database migrations | 🔜 Planned |
 
-> [!NOTE]
-> Technologies displayed in this roadmap represent potential future enhancements rather than existing integrations.
-
----
-
 ## 🎯 Learning Outcomes
 
 <table>
@@ -2010,7 +1767,6 @@ Before production deployment:
 
 <ul>
 <li>Application security</li>
-<li>Automated testing</li>
 <li>Full-stack development</li>
 <li>Modular application design</li>
 <li>Git-based version control</li>
