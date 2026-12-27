@@ -1,4 +1,4 @@
-﻿<div align="center">
+<div align="center">
 
 <img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:0F172A,30:2563EB,65:7C3AED,100:06B6D4&height=270&section=header&text=DocuMind&fontSize=85&fontColor=FFFFFF&animation=fadeIn&fontAlignY=35&desc=Intelligent%20Document%20Workspace&descSize=22&descAlignY=60" alt="DocuMind"/>
 
@@ -571,7 +571,11 @@ The deployment architecture includes:
 - Container health checks.
 - Configurable JVM and container memory limits.
 
-**Public deployment:** Pending.
+**Public deployment:** [🚀 Launch DocuMind](https://awake-endurance-production-8737513a.up.railway.app)
+
+**Cloud infrastructure:** Railway + Neon PostgreSQL + Gemini AI.
+
+**Deployment note:** Free hosting is subject to monthly resource allowances and idle sleep. The first request after inactivity may experience a cold-start delay.
 
 ---
 
