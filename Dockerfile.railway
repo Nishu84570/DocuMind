@@ -8,7 +8,7 @@ WORKDIR /build
 COPY pom.xml ./
 COPY src ./src
 
-RUN --mount=type=cache,id=documind-maven,target=/root/.m2 \
+RUN \
     for attempt in 1 2 3; do \
         if mvn -B -ntp -DskipTests package; then break; fi; \
         test "$attempt" -lt 3 || exit 1; \
@@ -26,7 +26,7 @@ WORKDIR /build
 
 COPY documind-frontend/package.json documind-frontend/package-lock.json ./
 
-RUN --mount=type=cache,id=documind-npm,target=/root/.npm npm ci
+RUN npm ci
 
 COPY documind-frontend/ ./
 
