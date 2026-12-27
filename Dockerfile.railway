@@ -1,0 +1,78 @@
+# syntax=docker/dockerfile:1
+
+# Backend build
+FROM maven:3.9-eclipse-temurin-21 AS backend-build
+
+WORKDIR /build
+
+COPY pom.xml ./
+COPY src ./src
+
+RUN --mount=type=cache,target=/root/.m2 \
+    for attempt in 1 2 3; do \
+        if mvn -B -ntp -DskipTests package; then break; fi; \
+        test "$attempt" -lt 3 || exit 1; \
+        sleep 5; \
+    done && \
+    jar="$(find target -maxdepth 1 -type f -name '*.jar' -print -quit)" && \
+    test -n "$jar" && \
+    test "$(stat -c %s "$jar")" -le 104857600 && \
+    cp "$jar" /tmp/documind.jar
+
+# Frontend build
+FROM node:24-alpine AS frontend-build
+
+WORKDIR /build
+
+COPY documind-frontend/package.json documind-frontend/package-lock.json ./
+
+RUN --mount=type=cache,target=/root/.npm npm ci
+
+COPY documind-frontend/ ./
+
+ENV VITE_API_BASE_URL=/api
+
+RUN npm run build
+
+# Caddy binary
+FROM caddy:2-alpine AS caddy-source
+
+# Railway runtime
+FROM eclipse-temurin:21-jre-alpine
+
+RUN apk add --no-cache fontconfig font-dejavu su-exec tini && \
+    addgroup -S documind && \
+    adduser -S -G documind -h /home/documind documind && \
+    mkdir -p /app /srv /etc/caddy /data
+
+WORKDIR /app
+
+COPY --from=backend-build /tmp/documind.jar /app/documind.jar
+
+COPY --from=frontend-build /build/dist/ /srv/
+
+COPY --from=caddy-source /usr/bin/caddy /usr/bin/caddy
+
+COPY deploy/railway/Caddyfile /etc/caddy/Caddyfile
+
+COPY deploy/railway/start.sh /usr/local/bin/start-documind
+
+RUN sed -i 's/\r$//' /usr/local/bin/start-documind && \
+    chmod 755 /usr/local/bin/start-documind
+
+ENV PORT=8080 \
+    HOME=/home/documind \
+    DOCUMIND_MIN_FREE_SPACE_MIB=64 \
+    DB_POOL_SIZE=3 \
+    SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE=0 \
+    SPRING_DATASOURCE_HIKARI_IDLE_TIMEOUT=60000 \
+    SERVER_MAX_THREADS=16 \
+    AI_MAX_CONCURRENT=1 \
+    AI_MAX_PER_USER=1 \
+    PDF_CACHE_ENTRIES=10 \
+    PDF_CACHE_BYTES=2097152 \
+    JAVA_TOOL_OPTIONS="-Xms32m -Xmx256m -XX:+UseSerialGC -XX:MaxMetaspaceSize=160m -XX:ReservedCodeCacheSize=48m -XX:+ExitOnOutOfMemoryError -Djava.awt.headless=true"
+
+EXPOSE 8080
+
+ENTRYPOINT ["/sbin/tini", "--", "/usr/local/bin/start-documind"]

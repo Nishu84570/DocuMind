@@ -1,0 +1,22 @@
+{
+    auto_https off
+    admin off
+}
+
+:{$PORT} {
+    header {
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "strict-origin-when-cross-origin"
+    }
+
+    handle /api/* {
+        reverse_proxy 127.0.0.1:9090
+    }
+
+    handle {
+        root * /srv
+        encode zstd gzip
+        try_files {path} /index.html
+        file_server
+    }
+}

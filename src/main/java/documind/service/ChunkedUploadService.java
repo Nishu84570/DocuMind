@@ -71,8 +71,8 @@ public class ChunkedUploadService {
     private static final Duration SESSION_TTL =
             Duration.ofHours(24);
 
-    private static final long MIN_FREE_SPACE =
-            512L * MIB;
+    @Value("${DOCUMIND_MIN_FREE_SPACE_MIB:512}")
+    private long minFreeSpaceMiB = 512L;
 
     /* ==========================================
        CLEANUP CONFIGURATION
@@ -1492,7 +1492,7 @@ public class ChunkedUploadService {
                 Files.getFileStore(uploadRoot)
                         .getUsableSpace();
 
-        if (usableSpace < requiredBytes + MIN_FREE_SPACE) {
+        if (usableSpace < requiredBytes + Math.max(64L, Math.min(1024L, minFreeSpaceMiB)) * MIB) {
 
             throw new IOException(
                     "Insufficient upload storage space."

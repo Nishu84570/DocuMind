@@ -35,7 +35,8 @@ public class DocumentStorageService {
 
     private static final long MIB = 1024L * 1024L;
 
-    private static final long MIN_FREE_SPACE = 512L * MIB;
+    @Value("${DOCUMIND_MIN_FREE_SPACE_MIB:512}")
+    private long minFreeSpaceMiB = 512L;
 
     private static final int BUFFER_SIZE = 256 * 1024;
 
@@ -519,7 +520,7 @@ public class DocumentStorageService {
 
         if (
                 usableSpace
-                        < requiredBytes + MIN_FREE_SPACE
+                        < requiredBytes + Math.max(64L, Math.min(1024L, minFreeSpaceMiB)) * MIB
         ) {
 
             throw new IOException(
