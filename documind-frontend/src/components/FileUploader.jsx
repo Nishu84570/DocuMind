@@ -122,10 +122,7 @@ export default function FileUploader({
     ? MAX_TOTAL_IMAGE_SIZE
     : effectivePdfLimit;
 
-  const fileLimitLabel =
-    maxFileSize === MAX_PDF_SIZE
-      ? "1 GB"
-      : `${maxFileSize / MIB} MB`;
+  const fileLimitLabel = `${maxFileSize / MIB} MB`;
 
   const totalSize = files.reduce(
     (sum, file) => sum + file.size,

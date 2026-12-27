@@ -25,8 +25,7 @@ class FileValidationServiceTest {
     private static final long MIB =
             1024L * 1024L;
 
-    private static final long GIB =
-            1024L * MIB;
+    private static final long MAX_PDF_BYTES = 50L * MIB;
 
     private static final byte[] PDF_BYTES =
             "%PDF-1.7\nTest document\n%%EOF"
@@ -247,7 +246,7 @@ class FileValidationServiceTest {
     void shouldExposeCorrectSizeLimits() {
 
         assertEquals(
-                GIB,
+                MAX_PDF_BYTES,
                 service.getMaxPdfSizeBytes()
         );
 
@@ -263,13 +262,13 @@ class FileValidationServiceTest {
     }
 
     /* ==========================================
-       TEST 10: REJECT PDF ABOVE 1 GiB
+       TEST 10: REJECT PDF ABOVE 50 MiB
 
-       Mock metadata avoids allocating 1 GiB.
+       Mock metadata avoids allocating 50 MiB.
        ========================================== */
 
     @Test
-    void shouldRejectPdfAboveOneGiB()
+    void shouldRejectPdfAboveFiftyMiB()
             throws Exception {
 
         MockMultipartFile file =
@@ -277,7 +276,7 @@ class FileValidationServiceTest {
 
         when(file.isEmpty()).thenReturn(false);
 
-        when(file.getSize()).thenReturn(GIB + 1);
+        when(file.getSize()).thenReturn(MAX_PDF_BYTES + 1);
 
         assertThrows(
                 IllegalArgumentException.class,
@@ -381,11 +380,11 @@ class FileValidationServiceTest {
     }
 
     /* ==========================================
-       TEST 15: EXACT 1 GiB METADATA BOUNDARY
+       TEST 15: EXACT 50 MiB METADATA BOUNDARY
        ========================================== */
 
     @Test
-    void shouldAcceptOneGiBMetadataBoundary()
+    void shouldAcceptFiftyMiBMetadataBoundary()
             throws Exception {
 
         MockMultipartFile file =
@@ -393,7 +392,7 @@ class FileValidationServiceTest {
 
         when(file.isEmpty()).thenReturn(false);
 
-        when(file.getSize()).thenReturn(GIB);
+        when(file.getSize()).thenReturn(MAX_PDF_BYTES);
 
         when(file.getInputStream()).thenReturn(
                 new java.io.ByteArrayInputStream(

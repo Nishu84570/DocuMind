@@ -1,6 +1,8 @@
 
 package documind.upload;
 
+import documind.config.PdfUploadLimits;
+
 import documind.dto.UploadCompleteResponse;
 
 import java.time.Instant;
@@ -53,8 +55,7 @@ public record UploadSessionMetadata(
 
     public static final int CURRENT_SCHEMA_VERSION = 1;
 
-    public static final long MAX_FILE_SIZE =
-            1024L * 1024L * 1024L;
+    public static final long MAX_FILE_SIZE = PdfUploadLimits.MAX_BYTES;
 
     public static final int DEFAULT_CHUNK_SIZE =
             8 * 1024 * 1024;

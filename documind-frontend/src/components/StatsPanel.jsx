@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 
 import {
@@ -14,40 +13,46 @@ import {
   useReducedMotion,
 } from "framer-motion";
 
-/* ==========================================
-   FILE SIZE FORMATTER
-   ========================================== */
+import "../styles/dashboard-stats.css";
+
+// ==========================================
+// FILE SIZE FORMATTER
+// ==========================================
 
 function formatBytes(bytes) {
   const value = Math.max(0, Number(bytes) || 0);
 
-  if (!value) return "0 B";
+  if (!value) {
+    return "0 B";
+  }
 
   const units = ["B", "KB", "MB", "GB", "TB"];
 
   const index = Math.min(
+    units.length - 1,
     Math.max(
       0,
       Math.floor(Math.log(value) / Math.log(1024))
-    ),
-    units.length - 1
+    )
   );
 
   return `${Number(
-    (value / Math.pow(1024, index)).toFixed(1)
+    (value / 1024 ** index).toFixed(1)
   )} ${units[index]}`;
 }
 
-/* ==========================================
-   ANIMATED STATISTICS
-   ========================================== */
+// ==========================================
+// ANIMATED KPI VALUE
+// ==========================================
 
 function AnimatedNumber({ value, formatter }) {
+
   const [display, setDisplay] = useState(0);
 
   const reduceMotion = useReducedMotion();
 
   useEffect(() => {
+
     const target = Math.max(0, Number(value) || 0);
 
     if (reduceMotion) {
@@ -56,19 +61,18 @@ function AnimatedNumber({ value, formatter }) {
     }
 
     let frame;
-    let startTime;
+    let start;
 
     function update(timestamp) {
-      if (startTime === undefined) {
-        startTime = timestamp;
-      }
+
+      start ??= timestamp;
 
       const progress = Math.min(
-        (timestamp - startTime) / 650,
+        (timestamp - start) / 520,
         1
       );
 
-      const eased = 1 - Math.pow(1 - progress, 3);
+      const eased = 1 - (1 - progress) ** 3;
 
       setDisplay(Math.round(target * eased));
 
@@ -80,93 +84,105 @@ function AnimatedNumber({ value, formatter }) {
     frame = requestAnimationFrame(update);
 
     return () => cancelAnimationFrame(frame);
+
   }, [value, reduceMotion]);
 
-  return (
-    <>
-      {formatter
-        ? formatter(display)
-        : display.toLocaleString("en-IN")}
-    </>
-  );
+  return formatter
+    ? formatter(display)
+    : display.toLocaleString("en-IN");
 }
 
-/* ==========================================
-   DOCUMENT STATISTICS
-   ========================================== */
+// ==========================================
+// DASHBOARD STATISTICS
+// ==========================================
 
 export default function StatsPanel({
   records = [],
   loading = false,
   error = false,
 }) {
+
   const reduceMotion = useReducedMotion();
 
   const stats = [
+
     {
       label: "Total records",
       value: records.length,
       icon: Files,
       color: "blue",
-      caption: "Saved document operations",
+      caption: "Saved operations",
     },
+
     {
       label: "AI analyses",
-      value: records.filter(
-        (item) =>
-          item.operationType === "PDF_ANALYSIS" ||
-          item.operationType === "CONVERT_AND_ANALYZE"
+
+      value: records.filter((item) =>
+        [
+          "PDF_ANALYSIS",
+          "CONVERT_AND_ANALYZE",
+        ].includes(item.operationType)
       ).length,
+
       icon: Sparkles,
       color: "lavender",
-      caption: "Saved AI-powered insights",
+      caption: "AI-powered insights",
     },
+
     {
       label: "PDF conversions",
-      value: records.filter(
-        (item) =>
-          item.operationType === "IMAGE_TO_PDF" ||
-          item.operationType === "CONVERT_AND_ANALYZE"
+
+      value: records.filter((item) =>
+        [
+          "IMAGE_TO_PDF",
+          "CONVERT_AND_ANALYZE",
+        ].includes(item.operationType)
       ).length,
+
       icon: Images,
       color: "amber",
       caption: "Image conversion operations",
     },
+
     {
       label: "Pages processed",
+
       value: records.reduce(
         (sum, item) =>
           sum + (Number(item.pageCount) || 0),
         0
       ),
+
       icon: BookOpen,
       color: "mint",
-      caption: "Across all saved operations",
+      caption: "Across saved operations",
     },
+
     {
       label: "Processed file size",
+
       value: records.reduce(
         (sum, item) =>
           sum + (Number(item.pdfSizeBytes) || 0),
         0
       ),
+
       icon: HardDrive,
       color: "cyan",
       caption: "Combined recorded PDF size",
       formatter: formatBytes,
     },
+
   ];
 
   return (
+
     <section
       className="dm-stats-grid"
       aria-label="Document statistics"
       aria-busy={loading}
-      style={{
-        gridTemplateColumns:
-          "repeat(auto-fit, minmax(min(100%, 175px), 1fr))",
-      }}
     >
+
       {stats.map(
         (
           {
@@ -179,27 +195,56 @@ export default function StatsPanel({
           },
           index
         ) => (
+
           <motion.article
+
             key={label}
+
             className={`dm-stat-card tone-${color}`}
+
             initial={
               reduceMotion
                 ? false
-                : { opacity: 0, y: 10 }
+                : { opacity: 0, y: 8 }
             }
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              delay: reduceMotion ? 0 : index * 0.05,
+
+            animate={{
+              opacity: 1,
+              y: 0,
             }}
+
+            transition={{
+              duration: reduceMotion ? 0 : 0.22,
+              delay: reduceMotion ? 0 : index * 0.04,
+            }}
+
           >
-            <div className="dm-stat-icon">
-              <Icon size={25} strokeWidth={1.8} />
+
+            <div
+              className="dm-stat-icon"
+              aria-hidden="true"
+            >
+
+              <Icon
+                size={24}
+                strokeWidth={1.9}
+              />
+
             </div>
 
+            <h3>{label}</h3>
+
             {loading ? (
-              <div className="dm-skeleton dm-number-skeleton" />
+
+              <div
+                className="dm-number-skeleton"
+                aria-label="Loading statistic"
+              />
+
             ) : (
+
               <strong className="dm-stat-value">
+
                 {error ? (
                   "—"
                 ) : (
@@ -208,17 +253,21 @@ export default function StatsPanel({
                     formatter={formatter}
                   />
                 )}
-              </strong>
-            )}
 
-            <h3>{label}</h3>
+              </strong>
+
+            )}
 
             <span className="dm-stat-caption">
               {caption}
             </span>
+
           </motion.article>
+
         )
       )}
+
     </section>
+
   );
 }

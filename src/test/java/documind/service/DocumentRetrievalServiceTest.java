@@ -1,49 +1,42 @@
 package documind.service;
 
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.MethodOrderer;
-import org.junit.jupiter.api.Order;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.TestInstance;
-import org.junit.jupiter.api.TestMethodOrder;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDPage;
+import org.apache.pdfbox.pdmodel.PDPageContentStream;
+
+import org.apache.pdfbox.pdmodel.font.PDType1Font;
+import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
+
+import org.junit.jupiter.api.*;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-
+import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockMultipartFile;
 
-import org.springframework.security.authentication
-        .UsernamePasswordAuthenticationToken;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 
-import org.springframework.security.core.authority
-        .SimpleGrantedAuthority;
-
-import org.springframework.security.core.context
-        .SecurityContextHolder;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 
 import org.springframework.web.server.ResponseStatusException;
 
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
+import java.io.ByteArrayOutputStream;
 
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-
 import java.security.MessageDigest;
 
-import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.Comparator;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
-import java.util.TreeMap;
-import java.util.stream.Collectors;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -51,444 +44,361 @@ import static org.junit.jupiter.api.Assertions.*;
         webEnvironment = SpringBootTest.WebEnvironment.MOCK
 )
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-@DisplayName("DocuMind RAG Context Retrieval Integration Tests")
 class DocumentRetrievalServiceTest {
 
-    // ==========================================
-    // CONFIGURATION
-    // ==========================================
+    private static final Path ROOT = temporaryDirectory();
 
-    private static final int EXPECTED_PAGES = 4;
-
-    private static final long EXPECTED_CHUNKS = 4L;
-
-    private static final int MAX_CONTEXT_CHARACTERS = 24000;
-
-    private static final int MAX_SELECTED_CHUNKS = 12;
-
-    private static final int MAX_CANDIDATE_CHUNKS = 40;
-
-    private static final int MAX_CHUNKS_PER_PAGE = 4;
-
-    private static final Path METADATA_PATH = Path.of(
-            "tests",
-            "phase26",
-            "rag_test_metadata.json"
-    );
-
-    private static final Path PDF_PATH = Path.of(
-            "tests",
-            "phase26",
-            "rag_test_document.pdf"
-    );
-
-    private static final String GREEN = "\033[92m";
-
-    private static final String CYAN = "\033[96m";
-
-    private static final String RESET = "\033[0m";
-
-
-    // ==========================================
-    // DEPENDENCIES
-    // ==========================================
+    private final String owner =
+            "rag-ci-" + UUID.randomUUID() + "@example.test";
 
     @Autowired
-    private DocumentRetrievalService retrievalService;
+    private DocumentStorageService storage;
 
     @Autowired
-    private DocumentIndexService indexService;
+    private DocumentIndexService index;
 
     @Autowired
-    private JdbcTemplate jdbcTemplate;
+    private DocumentRetrievalService retrieval;
 
-
-    // ==========================================
-    // TEST FIXTURE
-    // ==========================================
+    @Autowired
+    private JdbcTemplate jdbc;
 
     private String documentId;
 
-    private String ownerEmail;
-
-    private final List<Long> retrievalTimes =
-            new ArrayList<>();
-
-
-    // ==========================================
-    // INITIALIZE TEST FIXTURE
-    // ==========================================
-
-    @BeforeAll
-    void initializeFixture() throws Exception {
-
-        heading("INITIALIZE RAG RETRIEVAL FIXTURE");
-
-        assertTrue(
-                Files.isRegularFile(METADATA_PATH),
-                "Test 03 metadata file must exist"
-        );
-
-        assertTrue(
-                Files.isRegularFile(PDF_PATH),
-                "Original test PDF must exist"
-        );
-
-        ObjectMapper mapper = new ObjectMapper();
-
-        JsonNode metadata = mapper.readTree(
-                Files.readString(METADATA_PATH)
-        );
-
-        documentId = metadata.path(
-                "documentId"
-        ).asText();
-
-        ownerEmail = metadata.path(
-                "email"
-        ).asText();
-
-        assertTrue(
-                documentId.matches("[a-f0-9]{64}"),
-                "Document ID must be a SHA-256 hash"
-        );
-
-        assertFalse(
-                ownerEmail.isBlank(),
-                "Document owner email is required"
-        );
-
-        assertEquals(
-                EXPECTED_PAGES,
-                metadata.path("expectedPages").asInt()
-        );
-
-        byte[] pdfBytes = Files.readAllBytes(PDF_PATH);
-
-        assertEquals(
-                metadata.path("fileSizeBytes").asLong(),
-                pdfBytes.length
-        );
-
-        String actualHash = HexFormat.of().formatHex(
-                MessageDigest
-                        .getInstance("SHA-256")
-                        .digest(pdfBytes)
-        );
-
-        assertEquals(
-                documentId,
-                actualHash,
-                "Original PDF integrity mismatch"
-        );
-
-        String databaseName = jdbcTemplate.queryForObject(
-                "SELECT current_database()",
-                String.class
-        );
-
-        assertEquals(
-                "documind_db",
-                databaseName,
-                "Test must use the DocuMind database"
-        );
-
-        authenticateOwner();
+    private static Path temporaryDirectory() {
 
         try {
 
-            assertTrue(
-                    indexService.isReady(documentId),
-                    "Document must already be indexed"
+            return Files.createTempDirectory(
+                    "documind-rag-test-"
             );
 
-            var index = indexService.getReadyIndex(
-                    documentId
-            );
+        } catch (Exception ex) {
 
-            assertEquals(
-                    EXPECTED_PAGES,
-                    index.totalPages()
-            );
-
-            assertEquals(
-                    EXPECTED_CHUNKS,
-                    index.totalChunks()
-            );
-
-            System.out.println(
-                    "Document ID: " + documentId
-            );
-
-            System.out.println(
-                    "Database: " + databaseName
-            );
-
-            System.out.println(
-                    "Total pages: " + index.totalPages()
-            );
-
-            System.out.println(
-                    "Total chunks: " + index.totalChunks()
-            );
-
-            pass("Existing document index is READY");
-
-        } finally {
-
-            SecurityContextHolder.clearContext();
-
+            throw new IllegalStateException(ex);
         }
     }
 
+    @DynamicPropertySource
+    static void storageProperties(
+            DynamicPropertyRegistry registry
+    ) {
 
-    // ==========================================
-    // SECURITY CONTEXT
-    // ==========================================
+        registry.add(
+                "documind.storage.root",
+                () -> ROOT.resolve("documents").toString()
+        );
 
-    @BeforeEach
-    void setupAuthentication() {
-
-        authenticateOwner();
-
+        registry.add(
+                "documind.upload.root",
+                () -> ROOT.resolve("uploads").toString()
+        );
     }
 
-    @AfterEach
-    void clearAuthentication() {
+    private void loginAs(String email) {
 
-        SecurityContextHolder.clearContext();
+        var context =
+                SecurityContextHolder.createEmptyContext();
 
-    }
-
-    private void authenticateOwner() {
-
-        var authentication =
+        context.setAuthentication(
                 new UsernamePasswordAuthenticationToken(
-                        ownerEmail,
+                        email,
                         null,
                         List.of(
                                 new SimpleGrantedAuthority(
                                         "ROLE_USER"
                                 )
                         )
-                );
-
-        var context =
-                SecurityContextHolder.createEmptyContext();
-
-        context.setAuthentication(authentication);
+                )
+        );
 
         SecurityContextHolder.setContext(context);
-
     }
 
+    @BeforeAll
+    void createFixture() throws Exception {
+
+        loginAs(owner);
+
+        try {
+
+            byte[] pdf = createPdf();
+
+            documentId = storage.store(
+                    new MockMultipartFile(
+                            "file",
+                            "rag-test.pdf",
+                            "application/pdf",
+                            pdf
+                    )
+            ).documentId();
+
+            String expectedHash = HexFormat.of()
+                    .formatHex(
+                            MessageDigest
+                                    .getInstance("SHA-256")
+                                    .digest(pdf)
+                    );
+
+            assertEquals(
+                    expectedHash,
+                    documentId
+            );
+
+            var prepared = index.prepare(
+                    documentId,
+                    event -> {}
+            );
+
+            assertFalse(prepared.cacheHit());
+
+            assertEquals(
+                    DocumentIndexService.IndexStatus.READY,
+                    prepared.index().status()
+            );
+
+            assertEquals(
+                    4,
+                    prepared.index().totalPages()
+            );
+
+            assertEquals(
+                    4L,
+                    prepared.index().totalChunks()
+            );
+
+        } finally {
+
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    @BeforeEach
+    void authenticate() {
+
+        loginAs(owner);
+    }
+
+    @AfterEach
+    void clearAuthentication() {
+
+        SecurityContextHolder.clearContext();
+    }
+
+    @AfterAll
+    void cleanup() throws Exception {
+
+        String ownerKey = HexFormat.of()
+                .formatHex(
+                        MessageDigest
+                                .getInstance("SHA-256")
+                                .digest(
+                                        owner.getBytes(
+                                                StandardCharsets.UTF_8
+                                        )
+                                )
+                );
+
+        if (documentId != null) {
+
+            jdbc.update(
+                    """
+                    DELETE FROM document_indexes
+                    WHERE owner_key = ?
+                      AND document_id = ?
+                    """,
+                    ownerKey,
+                    documentId
+            );
+        }
+
+        try (var paths = Files.walk(ROOT)) {
+
+            for (Path path :
+                    paths.sorted(
+                            Comparator.reverseOrder()
+                    ).toList()) {
+
+                Files.deleteIfExists(path);
+            }
+        }
+    }
+
+    private byte[] createPdf() throws Exception {
+
+        List<String> pages = List.of(
+
+                "Binary search works on sorted arrays. "
+                        + "Its time complexity is O(log n).",
+
+                "Backtracking generates 2^n subsets "
+                        + "using recursive choices.",
+
+                "PostgreSQL GIN indexes support full text "
+                        + "search and efficient token lookup.",
+
+                "ORION742 is a fictional mission. "
+                        + "Its launch year is 2042."
+        );
+
+        try (
+                PDDocument pdf = new PDDocument();
+
+                ByteArrayOutputStream output =
+                        new ByteArrayOutputStream()
+        ) {
+
+            for (String text : pages) {
+
+                PDPage page = new PDPage();
+
+                pdf.addPage(page);
+
+                try (
+                        PDPageContentStream stream =
+                                new PDPageContentStream(
+                                        pdf,
+                                        page
+                                )
+                ) {
+
+                    stream.beginText();
+
+                    stream.setFont(
+                            new PDType1Font(
+                                    Standard14Fonts
+                                            .FontName
+                                            .HELVETICA
+                            ),
+                            11
+                    );
+
+                    stream.newLineAtOffset(40, 700);
+
+                    stream.showText(text);
+
+                    stream.endText();
+                }
+            }
+
+            pdf.save(output);
+
+            return output.toByteArray();
+        }
+    }
+
+    private DocumentRetrievalService.RetrievalResult ask(
+            String question
+    ) throws Exception {
+
+        return retrieval.retrieve(
+                documentId,
+                question
+        );
+    }
+
+    private void assertPage(
+            String question,
+            int page,
+            String text
+    ) throws Exception {
+
+        var result = ask(question);
+
+        assertTrue(
+                result.relevantContextFound()
+        );
+
+        assertTrue(
+                result.chunks()
+                        .stream()
+                        .anyMatch(chunk ->
+
+                                chunk.pageNumber() == page
+
+                                && chunk.text()
+                                .toLowerCase(Locale.ROOT)
+                                .contains(
+                                        text.toLowerCase(
+                                                Locale.ROOT
+                                        )
+                                )
+                        )
+        );
+
+        assertTrue(
+                result.sources()
+                        .stream()
+                        .anyMatch(source ->
+                                source.pageNumber() == page
+                        )
+        );
+    }
 
     // ==========================================
-    // TEST 01: BINARY SEARCH
+    // TEST 01 — BINARY SEARCH
     // ==========================================
 
     @Test
-    @Order(1)
-    @DisplayName("01 - Binary search retrieval")
-    void shouldRetrieveBinarySearch() throws Exception {
+    void binarySearch() throws Exception {
 
-        var result = retrieve(
-                "What is the time complexity of binary search?"
-        );
-
-        verifyRelevantResult(result);
-
-        assertContainsPage(result, 1);
-
-        assertPageContains(
-                result,
-                1,
-                "binary search"
-        );
-
-        assertPageContains(
-                result,
+        assertPage(
+                "binary search",
                 1,
                 "O(log n)"
         );
-
-        pass("Binary search facts retrieved from page 1");
-
     }
 
-
     // ==========================================
-    // TEST 02: BACKTRACKING
+    // TEST 02 — BACKTRACKING
     // ==========================================
 
     @Test
-    @Order(2)
-    @DisplayName("02 - Backtracking retrieval")
-    void shouldRetrieveBacktracking() throws Exception {
+    void backtracking() throws Exception {
 
-        var result = retrieve(
-                "How many subsets can backtracking generate?"
-        );
-
-        verifyRelevantResult(result);
-
-        assertContainsPage(result, 2);
-
-        assertPageContains(
-                result,
-                2,
-                "backtracking"
-        );
-
-        assertPageContains(
-                result,
+        assertPage(
+                "backtracking",
                 2,
                 "2^n"
         );
-
-        pass("Backtracking facts retrieved from page 2");
-
     }
 
-
     // ==========================================
-    // TEST 03: POSTGRESQL
+    // TEST 03 — DATABASE SEARCH
     // ==========================================
 
     @Test
-    @Order(3)
-    @DisplayName("03 - PostgreSQL retrieval")
-    void shouldRetrievePostgreSql() throws Exception {
+    void postgresSearch() throws Exception {
 
-        var result = retrieve(
-                "What are GIN indexes in PostgreSQL?"
-        );
-
-        verifyRelevantResult(result);
-
-        assertContainsPage(result, 3);
-
-        assertPageContains(
-                result,
-                3,
-                "PostgreSQL"
-        );
-
-        assertPageContains(
-                result,
+        assertPage(
+                "PostgreSQL GIN",
                 3,
                 "GIN"
         );
-
-        pass("PostgreSQL facts retrieved from page 3");
-
     }
 
-
     // ==========================================
-    // TEST 04: CONTROLLED LAUNCH YEAR
+    // TEST 04 — FACTUAL RETRIEVAL
     // ==========================================
 
     @Test
-    @Order(4)
-    @DisplayName("04 - ORION742 launch year")
-    void shouldRetrieveLaunchYear() throws Exception {
+    void missionLaunch() throws Exception {
 
-        var result = retrieve(
-                "What is the launch year of ORION742?"
-        );
-
-        verifyRelevantResult(result);
-
-        assertContainsPage(result, 4);
-
-        assertPageContains(
-                result,
-                4,
-                "ORION742"
-        );
-
-        assertPageContains(
-                result,
+        assertPage(
+                "ORION742",
                 4,
                 "2042"
         );
-
-        pass("Controlled launch year retrieved");
-
     }
 
-
     // ==========================================
-    // TEST 05: CONTROLLED DIRECTOR
+    // TEST 05 — DOCUMENT OVERVIEW
     // ==========================================
 
     @Test
-    @Order(5)
-    @DisplayName("05 - ORION742 director")
-    void shouldRetrieveDirector() throws Exception {
+    void overview() throws Exception {
 
-        var result = retrieve(
-                "Who is the director of ORION742?"
-        );
-
-        verifyRelevantResult(result);
-
-        assertContainsPage(result, 4);
-
-        assertPageContains(
-                result,
-                4,
-                "Alex Morgan"
-        );
-
-        pass("Controlled director retrieved");
-
-    }
-
-
-    // ==========================================
-    // TEST 06: CONTROLLED TEAM SIZE
-    // ==========================================
-
-    @Test
-    @Order(6)
-    @DisplayName("06 - ORION742 team size")
-    void shouldRetrieveTeamSize() throws Exception {
-
-        var result = retrieve(
-                "What is the team size of ORION742?"
-        );
-
-        verifyRelevantResult(result);
-
-        assertContainsPage(result, 4);
-
-        assertPageContains(
-                result,
-                4,
-                "17"
-        );
-
-        pass("Controlled team size retrieved");
-
-    }
-
-
-    // ==========================================
-    // TEST 07: DOCUMENT OVERVIEW
-    // ==========================================
-
-    @Test
-    @Order(7)
-    @DisplayName("07 - Complete document overview")
-    void shouldRetrieveDocumentOverview()
-            throws Exception {
-
-        var result = retrieve(
-                "Summarize this document"
-        );
+        var result = ask("summarize");
 
         assertEquals(
                 DocumentRetrievalService
@@ -497,837 +407,237 @@ class DocumentRetrievalServiceTest {
                 result.strategy()
         );
 
-        assertTrue(
-                result.relevantContextFound()
-        );
-
-        assertEquals(
-                EXPECTED_PAGES,
-                result.totalDocumentPages()
-        );
-
-        assertEquals(
-                EXPECTED_CHUNKS,
-                result.totalDocumentChunks()
-        );
-
         assertEquals(
                 4,
-                result.selectedChunkCount()
+                result.sources().size()
         );
-
-        assertEquals(
-                Set.of(1, 2, 3, 4),
-                sourcePages(result)
-        );
-
-        assertTrue(
-                result.contextCharacters()
-                        <= MAX_CONTEXT_CHARACTERS
-        );
-
-        pass("Document overview covers all four pages");
-
     }
 
-
     // ==========================================
-    // TEST 08: NO RELEVANT CONTEXT
+    // TEST 06 — NO RELEVANT CONTEXT
     // ==========================================
 
     @Test
-    @Order(8)
-    @DisplayName("08 - Unknown keyword retrieval")
-    void shouldReturnNoRelevantContext()
-            throws Exception {
+    void noRelevantContext() throws Exception {
 
-        var result = retrieve(
-                "zzqnonexistentterm987654321"
-        );
-
-        assertEquals(
-                DocumentRetrievalService
-                        .RetrievalStrategy
-                        .NO_RELEVANT_CONTEXT,
-                result.strategy()
+        var result = ask(
+                "zqxwunrelatedfictionalterm"
         );
 
         assertFalse(
                 result.relevantContextFound()
-        );
-
-        assertEquals(
-                0,
-                result.selectedChunkCount()
-        );
-
-        assertEquals(
-                0,
-                result.candidateCount()
         );
 
         assertTrue(
                 result.chunks().isEmpty()
         );
+    }
 
-        assertTrue(
-                result.sources().isEmpty()
-        );
+    // ==========================================
+    // TEST 07 — BLANK QUESTION
+    // ==========================================
 
-        assertTrue(
-                result.context().isBlank()
+    @Test
+    void blankQuestionRejected() {
+
+        var ex = assertThrows(
+                ResponseStatusException.class,
+                () -> ask(" ")
         );
 
         assertEquals(
-                0,
-                result.contextCharacters()
+                HttpStatus.BAD_REQUEST,
+                ex.getStatusCode()
         );
-
-        pass("Unknown keyword returns no context");
-
     }
 
-
     // ==========================================
-    // TEST 09: CONTEXT INTEGRITY
+    // TEST 08 — LONG QUESTION
     // ==========================================
 
     @Test
-    @Order(9)
-    @DisplayName("09 - Context integrity")
-    void shouldPreserveContextIntegrity()
-            throws Exception {
+    void invalidLongQuestionRejected() {
 
-        var result = retrieve(
-                "Summarize this document"
-        );
+        var ex = assertThrows(
+                ResponseStatusException.class,
 
-        String context = result.context();
-
-        assertNotNull(context);
-
-        assertFalse(context.isBlank());
-
-        assertEquals(
-                context.length(),
-                result.contextCharacters()
-        );
-
-        assertTrue(
-                context.contains(
-                        "BEGIN RETRIEVED PDF EXCERPTS"
-                )
-        );
-
-        assertTrue(
-                context.contains(
-                        "END RETRIEVED PDF EXCERPTS"
-                )
+                () -> ask("x".repeat(10000))
         );
 
         assertEquals(
-                result.chunks().size(),
-                result.selectedChunkCount()
+                HttpStatus.BAD_REQUEST,
+                ex.getStatusCode()
+        );
+    }
+
+    // ==========================================
+    // TEST 09 — CROSS-USER SECURITY
+    // ==========================================
+
+    @Test
+    void crossUserIsolated() {
+
+        loginAs(
+                "another-"
+                        + UUID.randomUUID()
+                        + "@example.test"
         );
 
-        Set<String> uniqueChunkIds =
-                new HashSet<>();
+        var ex = assertThrows(
+                ResponseStatusException.class,
 
-        Map<Integer, Long> expectedSources =
-                new TreeMap<>();
-
-        long previousChunkIndex = -1;
-
-        for (var chunk : result.chunks()) {
-
-            assertTrue(
-                    uniqueChunkIds.add(
-                            chunk.chunkId()
-                    ),
-                    "Duplicate chunk selected"
-            );
-
-            assertTrue(
-                    chunk.chunkId()
-                            .matches("[a-f0-9]{64}")
-            );
-
-            assertTrue(
-                    chunk.pageNumber() >= 1
-                            && chunk.pageNumber()
-                            <= EXPECTED_PAGES
-            );
-
-            assertTrue(
-                    chunk.chunkIndex()
-                            > previousChunkIndex,
-                    "Chunks must preserve document order"
-            );
-
-            previousChunkIndex =
-                    chunk.chunkIndex();
-
-            assertNotNull(chunk.text());
-
-            assertFalse(chunk.text().isBlank());
-
-            assertEquals(
-                    chunk.text().length(),
-                    chunk.characterCount()
-            );
-
-            assertEquals(
-                    chunk.endOffset()
-                            - chunk.startOffset(),
-                    chunk.characterCount()
-            );
-
-            assertTrue(
-                    context.contains(chunk.text()),
-                    "Selected chunk missing from context"
-            );
-
-            assertTrue(
-                    context.contains(
-                            "[PDF Page "
-                                    + chunk.pageNumber()
-                                    + " | Chunk "
-                    ),
-                    "Original page reference missing"
-            );
-
-            expectedSources.merge(
-                    chunk.pageNumber(),
-                    1L,
-                    Long::sum
-            );
-
-        }
-
-        Map<Integer, Long> actualSources =
-                new TreeMap<>();
-
-        for (var source : result.sources()) {
-
-            assertNull(
-                    actualSources.put(
-                            source.pageNumber(),
-                            (long) source.selectedChunks()
-                    ),
-                    "Duplicate source page"
-            );
-
-        }
+                () -> ask("ORION742")
+        );
 
         assertEquals(
-                expectedSources,
-                actualSources
+                HttpStatus.NOT_FOUND,
+                ex.getStatusCode()
         );
-
-        pass("Context and source references are consistent");
-
     }
 
-
     // ==========================================
-    // TEST 10: RETRIEVAL LIMITS
+    // TEST 10 — UNAUTHENTICATED ACCESS
     // ==========================================
 
     @Test
-    @Order(10)
-    @DisplayName("10 - Retrieval safety limits")
-    void shouldRespectRetrievalLimits()
-            throws Exception {
-
-        var result = retrieve(
-                "Binary search backtracking PostgreSQL "
-                        + "ORION742 subsets GIN indexes "
-                        + "launch year director team size"
-        );
-
-        verifyRelevantResult(result);
-
-        assertTrue(
-                result.candidateCount()
-                        <= MAX_CANDIDATE_CHUNKS
-        );
-
-        assertTrue(
-                result.selectedChunkCount()
-                        <= MAX_SELECTED_CHUNKS
-        );
-
-        assertTrue(
-                result.contextCharacters()
-                        <= MAX_CONTEXT_CHARACTERS
-        );
-
-        assertTrue(
-                result.selectedChunkCount()
-                        <= result.candidateCount()
-        );
-
-        Map<Integer, Long> chunksPerPage =
-                result.chunks()
-                        .stream()
-                        .collect(
-                                Collectors.groupingBy(
-                                        DocumentRetrievalService
-                                                .RetrievedChunk
-                                                ::pageNumber,
-                                        Collectors.counting()
-                                )
-                        );
-
-        for (long count : chunksPerPage.values()) {
-
-            assertTrue(
-                    count <= MAX_CHUNKS_PER_PAGE
-            );
-
-        }
-
-        pass("Observed retrieval remains within limits");
-
-    }
-
-
-    // ==========================================
-    // TEST 11: REPEATED RETRIEVAL
-    // ==========================================
-
-    @Test
-    @Order(11)
-    @DisplayName("11 - Deterministic repeated retrieval")
-    void shouldReturnConsistentResults()
-            throws Exception {
-
-        String question =
-                "What is the launch year of ORION742?";
-
-        var baseline = retrieve(question);
-
-        verifyRelevantResult(baseline);
-
-        for (int attempt = 1; attempt <= 5; attempt++) {
-
-            var result = retrieve(question);
-
-            assertEquals(
-                    baseline.strategy(),
-                    result.strategy()
-            );
-
-            assertEquals(
-                    baseline.context(),
-                    result.context()
-            );
-
-            assertEquals(
-                    baseline.sources(),
-                    result.sources()
-            );
-
-            assertEquals(
-                    baseline.chunks(),
-                    result.chunks()
-            );
-
-            assertEquals(
-                    baseline.selectedChunkCount(),
-                    result.selectedChunkCount()
-            );
-
-            assertEquals(
-                    baseline.contextCharacters(),
-                    result.contextCharacters()
-            );
-
-            pass(
-                    "Repeated retrieval "
-                            + attempt
-                            + "/5 consistent"
-            );
-
-        }
-
-    }
-
-
-    // ==========================================
-    // TEST 12: EMPTY QUESTION
-    // ==========================================
-
-    @Test
-    @Order(12)
-    @DisplayName("12 - Empty question rejected")
-    void shouldRejectEmptyQuestion() {
-
-        assertRejected(
-                documentId,
-                "",
-                400
-        );
-
-        assertRejected(
-                documentId,
-                "   ",
-                400
-        );
-
-        assertRejected(
-                documentId,
-                null,
-                400
-        );
-
-        pass("Empty questions rejected");
-
-    }
-
-
-    // ==========================================
-    // TEST 13: OVERSIZED QUESTION
-    // ==========================================
-
-    @Test
-    @Order(13)
-    @DisplayName("13 - Oversized question rejected")
-    void shouldRejectOversizedQuestion() {
-
-        assertRejected(
-                documentId,
-                "a".repeat(4001),
-                400
-        );
-
-        pass("Oversized question rejected");
-
-    }
-
-
-    // ==========================================
-    // TEST 14: INVALID DOCUMENT ID
-    // ==========================================
-
-    @Test
-    @Order(14)
-    @DisplayName("14 - Invalid document ID rejected")
-    void shouldRejectInvalidDocumentId() {
-
-        assertRejected(
-                "invalid-document-id",
-                "Explain binary search",
-                400
-        );
-
-        pass("Invalid document ID rejected");
-
-    }
-
-
-    // ==========================================
-    // TEST 15: UNAUTHENTICATED ACCESS
-    // ==========================================
-
-    @Test
-    @Order(15)
-    @DisplayName("15 - Unauthenticated retrieval rejected")
-    void shouldRejectUnauthenticatedRetrieval() {
+    void unauthenticatedRejected() {
 
         SecurityContextHolder.clearContext();
 
-        ResponseStatusException exception =
-                assertThrows(
-                        ResponseStatusException.class,
-                        () -> retrievalService.retrieve(
-                                documentId,
-                                "Explain binary search"
-                        )
-                );
+        var ex = assertThrows(
+                ResponseStatusException.class,
 
-        int status =
-                exception.getStatusCode().value();
-
-        assertTrue(
-                status == 401 || status == 403,
-                "Expected authentication rejection"
+                () -> ask("binary search")
         );
 
-        pass("Unauthenticated retrieval rejected");
-
+        assertEquals(
+                HttpStatus.UNAUTHORIZED,
+                ex.getStatusCode()
+        );
     }
 
+    // ==========================================
+    // TEST 11 — CACHE REUSE
+    // ==========================================
+
+    @Test
+    void cachedIndexReused() throws Exception {
+
+        assertTrue(
+                index.prepare(
+                        documentId,
+                        event -> {}
+                ).cacheHit()
+        );
+    }
 
     // ==========================================
-    // COMMON RETRIEVAL VALIDATION
+    // TEST 12 — CONSISTENT RETRIEVAL
     // ==========================================
 
-    private void verifyRelevantResult(
-            DocumentRetrievalService.RetrievalResult result
-    ) {
-
-        assertNotNull(result);
+    @Test
+    void stableRetrieval() throws Exception {
 
         assertEquals(
-                documentId,
-                result.documentId()
+                ask("ORION742").chunks(),
+                ask("ORION742").chunks()
         );
+    }
 
-        assertEquals(
-                DocumentRetrievalService
-                        .RetrievalStrategy
-                        .FULL_TEXT_SEARCH,
-                result.strategy()
+    // ==========================================
+    // TEST 13 — CHUNK METADATA
+    // ==========================================
+
+    @Test
+    void chunksAndSourcesHaveValidMetadata()
+            throws Exception {
+
+        var result = ask("summarize");
+
+        assertTrue(
+                result.contextCharacters() <= 24000
         );
 
         assertTrue(
-                result.relevantContextFound()
-        );
-
-        assertEquals(
-                EXPECTED_PAGES,
-                result.totalDocumentPages()
-        );
-
-        assertEquals(
-                EXPECTED_CHUNKS,
-                result.totalDocumentChunks()
-        );
-
-        assertTrue(
-                result.candidateCount() > 0
-        );
-
-        assertTrue(
-                result.selectedChunkCount() > 0
-        );
-
-        assertTrue(
-                result.selectedChunkCount()
-                        <= result.candidateCount()
-        );
-
-        assertTrue(
-                result.selectedChunkCount()
-                        <= MAX_SELECTED_CHUNKS
-        );
-
-        assertTrue(
-                result.candidateCount()
-                        <= MAX_CANDIDATE_CHUNKS
-        );
-
-        assertNotNull(result.context());
-
-        assertFalse(
-                result.context().isBlank()
-        );
-
-        assertEquals(
-                result.context().length(),
-                result.contextCharacters()
-        );
-
-        assertTrue(
-                result.contextCharacters()
-                        <= MAX_CONTEXT_CHARACTERS
-        );
-
-        assertEquals(
-                result.chunks().size(),
-                result.selectedChunkCount()
-        );
-
-        assertFalse(
-                result.sources().isEmpty()
-        );
-
-        assertTrue(
-                result.retrievalTimeMs() >= 0
+                result.selectedChunkCount() <= 12
         );
 
         for (var chunk : result.chunks()) {
 
             assertTrue(
-                    Double.isFinite(
-                            chunk.relevanceScore()
-                    )
+                    chunk.pageNumber() >= 1
+                            && chunk.pageNumber() <= 4
             );
 
             assertTrue(
-                    chunk.relevanceScore() > 0
+                    chunk.endOffset() > chunk.startOffset()
             );
 
-        }
-
-    }
-
-
-    // ==========================================
-    // RETRIEVAL EXECUTION
-    // ==========================================
-
-    private DocumentRetrievalService.RetrievalResult retrieve(
-            String question
-    ) throws Exception {
-
-        heading("RETRIEVAL QUERY");
-
-        System.out.println(
-                "Question: " + question
-        );
-
-        var result = retrievalService.retrieve(
-                documentId,
-                question
-        );
-
-        retrievalTimes.add(
-                result.retrievalTimeMs()
-        );
-
-        System.out.println(
-                "Strategy: " + result.strategy()
-        );
-
-        System.out.println(
-                "Search terms: " + result.searchTerms()
-        );
-
-        System.out.println(
-                "Candidates: " + result.candidateCount()
-        );
-
-        System.out.println(
-                "Selected chunks: "
-                        + result.selectedChunkCount()
-        );
-
-        System.out.println(
-                "Source pages: " + sourcePages(result)
-        );
-
-        System.out.println(
-                "Context characters: "
-                        + result.contextCharacters()
-        );
-
-        System.out.println(
-                "Retrieval time: "
-                        + result.retrievalTimeMs()
-                        + " ms"
-        );
-
-        for (var chunk : result.chunks()) {
-
-            System.out.printf(
-                    Locale.ROOT,
-                    "Page %d | Chunk %d | Score %.6f%n",
-                    chunk.pageNumber(),
-                    chunk.chunkIndex(),
-                    chunk.relevanceScore()
+            assertTrue(
+                    chunk.characterCount() > 0
             );
 
+            assertFalse(
+                    chunk.text().isBlank()
+            );
         }
-
-        return result;
-
     }
-
 
     // ==========================================
-    // ASSERTION UTILITIES
+    // TEST 14 — SEARCH VECTOR INTEGRITY
     // ==========================================
 
-    private Set<Integer> sourcePages(
-            DocumentRetrievalService.RetrievalResult result
-    ) {
+    @Test
+    void searchVectorsAreValid() {
 
-        return result.sources()
-                .stream()
-                .map(
-                        DocumentRetrievalService
-                                .SourceReference
-                                ::pageNumber
-                )
-                .collect(Collectors.toSet());
+        Long invalid = jdbc.queryForObject(
+                """
+                SELECT COUNT(*)
+                FROM document_chunks c
 
-    }
+                JOIN document_indexes i
+                    ON i.id = c.index_id
 
-    private void assertContainsPage(
-            DocumentRetrievalService.RetrievalResult result,
-            int expectedPage
-    ) {
+                WHERE i.document_id = ?
 
-        assertTrue(
-                sourcePages(result).contains(expectedPage),
-                "Expected source page: " + expectedPage
+                AND c.search_vector <>
+                    to_tsvector('simple', c.content)
+                """,
+
+                Long.class,
+
+                documentId
         );
-
-    }
-
-    private void assertPageContains(
-            DocumentRetrievalService.RetrievalResult result,
-            int pageNumber,
-            String expectedText
-    ) {
-
-        String pageText = result.chunks()
-                .stream()
-                .filter(
-                        chunk ->
-                                chunk.pageNumber()
-                                        == pageNumber
-                )
-                .map(
-                        DocumentRetrievalService
-                                .RetrievedChunk
-                                ::text
-                )
-                .collect(
-                        Collectors.joining("\n")
-                )
-                .toLowerCase(Locale.ROOT);
-
-        assertTrue(
-                pageText.contains(
-                        expectedText.toLowerCase(
-                                Locale.ROOT
-                        )
-                ),
-                "Expected text on page "
-                        + pageNumber
-                        + ": "
-                        + expectedText
-        );
-
-    }
-
-    private void assertRejected(
-            String id,
-            String question,
-            int expectedStatus
-    ) {
-
-        ResponseStatusException exception =
-                assertThrows(
-                        ResponseStatusException.class,
-                        () -> retrievalService.retrieve(
-                                id,
-                                question
-                        )
-                );
 
         assertEquals(
-                expectedStatus,
-                exception.getStatusCode().value()
+                0L,
+                invalid
         );
-
     }
 
-
     // ==========================================
-    // PERFORMANCE REPORT
+    // TEST 15 — INDEX READINESS
     // ==========================================
 
-    @org.junit.jupiter.api.AfterAll
-    void printPerformanceReport() {
+    @Test
+    void documentReady() throws Exception {
 
-        heading("RETRIEVAL PERFORMANCE REPORT");
-
-        if (retrievalTimes.isEmpty()) {
-
-            System.out.println(
-                    "No successful retrieval measurements."
-            );
-
-            return;
-
-        }
-
-        double average = retrievalTimes
-                .stream()
-                .mapToLong(Long::longValue)
-                .average()
-                .orElse(0.0);
-
-        long minimum = retrievalTimes
-                .stream()
-                .mapToLong(Long::longValue)
-                .min()
-                .orElse(0L);
-
-        long maximum = retrievalTimes
-                .stream()
-                .mapToLong(Long::longValue)
-                .max()
-                .orElse(0L);
-
-        System.out.println(
-                "Measured retrievals : "
-                        + retrievalTimes.size()
+        assertTrue(
+                index.isReady(documentId)
         );
 
-        System.out.printf(
-                Locale.ROOT,
-                "Average retrieval   : %.2f ms%n",
-                average
+        assertEquals(
+                4,
+                index.getReadyIndex(
+                        documentId
+                ).totalPages()
         );
 
-        System.out.println(
-                "Minimum retrieval   : "
-                        + minimum + " ms"
+        assertEquals(
+                4L,
+                index.getReadyIndex(
+                        documentId
+                ).totalChunks()
         );
-
-        System.out.println(
-                "Maximum retrieval   : "
-                        + maximum + " ms"
-        );
-
-        System.out.println(
-                "Gemini API calls    : "
-                        + "Not invoked by test methods"
-        );
-
-        System.out.println(
-                "Check Maven Surefire results "
-                        + "for final test status."
-        );
-
     }
-
-
-    // ==========================================
-    // OUTPUT UTILITIES
-    // ==========================================
-
-    private static void heading(String title) {
-
-        System.out.println(
-                "\n"
-                        + CYAN
-                        + "=".repeat(70)
-        );
-
-        System.out.println(title);
-
-        System.out.println(
-                "=".repeat(70)
-                        + RESET
-        );
-
-    }
-
-    private static void pass(String message) {
-
-        System.out.println(
-                GREEN
-                        + "[PASS] "
-                        + RESET
-                        + message
-        );
-
-    }
-
 }

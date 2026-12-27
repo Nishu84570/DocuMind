@@ -14,13 +14,10 @@ import org.springframework.http.MediaType;
 
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-
 import org.springframework.security.web.context.RequestAttributeSecurityContextRepository;
 
 import org.springframework.web.cors.CorsConfiguration;
@@ -36,30 +33,25 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    /* ==========================================
-       SECURITY FILTER CHAIN
-       ========================================== */
+    // ==========================================
+    // SECURITY FILTER CHAIN
+    // ==========================================
 
     @Bean
     public SecurityFilterChain securityFilterChain(
+
             HttpSecurity http,
+
             RequestAttributeSecurityContextRepository
                     securityContextRepository
+
     ) throws Exception {
 
         http
 
-                /* ==================================
-                   CORS CONFIGURATION
-                   ================================== */
-
                 .cors(cors -> cors.configurationSource(
                         corsConfigurationSource()
                 ))
-
-                /* ==================================
-                   STATELESS JWT SECURITY
-                   ================================== */
 
                 .csrf(csrf -> csrf.disable())
 
@@ -71,27 +63,19 @@ public class SecurityConfig {
 
                 .requestCache(cache -> cache.disable())
 
-                /* ==================================
-                   REQUEST-SCOPED SECURITY CONTEXT
-
-                   Preserve authentication across
-                   servlet asynchronous dispatches.
-
-                   No HTTP session is created.
-                   ================================== */
+                // Preserve authentication during
+                // asynchronous servlet dispatch.
 
                 .securityContext(context -> context
-
                         .securityContextRepository(
                                 securityContextRepository
                         )
-
                         .requireExplicitSave(true)
                 )
 
-                /* ==================================
-                   SECURITY ERROR HANDLING
-                   ================================== */
+                // ==========================================
+                // ERROR HANDLING
+                // ==========================================
 
                 .exceptionHandling(errors -> errors
 
@@ -117,14 +101,12 @@ public class SecurityConfig {
                                             "no-store"
                                     );
 
-                                    response.getWriter().write(
-                                            """
+                                    response.getWriter().write("""
                                             {
-                                              "error":"UNAUTHORIZED",
-                                              "message":"Please sign in again."
+                                              "error": "UNAUTHORIZED",
+                                              "message": "Please sign in again."
                                             }
-                                            """
-                                    );
+                                            """);
                                 }
                         )
 
@@ -150,47 +132,40 @@ public class SecurityConfig {
                                             "no-store"
                                     );
 
-                                    response.getWriter().write(
-                                            """
+                                    response.getWriter().write("""
                                             {
-                                              "error":"ACCESS_DENIED",
-                                              "message":"You cannot access this resource."
+                                              "error": "ACCESS_DENIED",
+                                              "message": "You cannot access this resource."
                                             }
-                                            """
-                                    );
+                                            """);
                                 }
                         )
                 )
 
-                /* ==================================
-                   ENDPOINT AUTHORIZATION
-                   ================================== */
+                // ==========================================
+                // AUTHORIZATION RULES
+                // ==========================================
 
                 .authorizeHttpRequests(auth -> auth
-
-                        /*
-                         * Permit internal error dispatch.
-                         *
-                         * A direct HTTP request to /error
-                         * is still subject to authentication.
-                         */
 
                         .dispatcherTypeMatchers(
                                 DispatcherType.ERROR
                         ).permitAll()
-
-                        /*
-                         * CORS preflight requests.
-                         */
 
                         .requestMatchers(
                                 HttpMethod.OPTIONS,
                                 "/**"
                         ).permitAll()
 
-                        /*
-                         * Public authentication endpoints.
-                         */
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/health"
+                        ).permitAll()
+
+                        .requestMatchers(
+                                HttpMethod.HEAD,
+                                "/api/health"
+                        ).permitAll()
 
                         .requestMatchers(
                                 HttpMethod.POST,
@@ -198,27 +173,14 @@ public class SecurityConfig {
                                 "/api/auth/register"
                         ).permitAll()
 
-                        /*
-                         * Protected application endpoints.
-                         */
-
                         .requestMatchers(
                                 "/api/auth/me",
-                                "/api/pdf/**"
+                                "/api/pdf/**",
+                                "/api/learning/**"
                         ).authenticated()
-
-                        /*
-                         * ASYNC dispatches remain protected.
-                         * Authentication is restored from
-                         * the request-scoped repository.
-                         */
 
                         .anyRequest().authenticated()
                 )
-
-                /* ==================================
-                   JWT AUTHENTICATION FILTER
-                   ================================== */
 
                 .addFilterBefore(
                         jwtAuthenticationFilter,
@@ -228,20 +190,20 @@ public class SecurityConfig {
         return http.build();
     }
 
-    /* ==========================================
-       REQUEST-SCOPED SECURITY REPOSITORY
-       ========================================== */
+    // ==========================================
+    // SECURITY CONTEXT REPOSITORY
+    // ==========================================
 
     @Bean
     public static RequestAttributeSecurityContextRepository
-            securityContextRepository() {
+    securityContextRepository() {
 
         return new RequestAttributeSecurityContextRepository();
     }
 
-    /* ==========================================
-       PASSWORD ENCODER
-       ========================================== */
+    // ==========================================
+    // PASSWORD ENCODER
+    // ==========================================
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -249,15 +211,14 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
-    /* ==========================================
-       CORS CONFIGURATION
-       ========================================== */
+    // ==========================================
+    // CORS CONFIGURATION
+    // ==========================================
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
 
-        CorsConfiguration config =
-                new CorsConfiguration();
+        CorsConfiguration config = new CorsConfiguration();
 
         config.setAllowedOrigins(List.of(
 

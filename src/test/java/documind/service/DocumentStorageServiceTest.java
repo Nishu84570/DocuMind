@@ -709,7 +709,7 @@ class DocumentStorageServiceTest {
     }
 
     /* ==========================================
-       TEST 17: REJECT FILE ABOVE ONE GIB
+       TEST 17: REJECT FILE ABOVE 50 MIB
        ========================================== */
 
     @Test
@@ -724,7 +724,7 @@ class DocumentStorageServiceTest {
 
         when(oversized.getSize())
                 .thenReturn(
-                        1024L * 1024L * 1024L + 1
+                        50L * 1024L * 1024L + 1
                 );
 
         assertThrows(

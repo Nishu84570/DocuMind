@@ -1,0 +1,1390 @@
+/* ==========================================
+   DOCUMIND — PREMIUM AI SUPPORT
+   ========================================== */
+
+.asp-page {
+  --asp-blue: #4c86f7;
+  --asp-violet: #9871ed;
+  --asp-mint: #27b18a;
+  --asp-amber: #e3a13e;
+
+  width: 100%;
+  min-width: 0;
+  color: var(--dm-text);
+  padding: 7px 0 28px;
+}
+
+.asp-page * {
+  box-sizing: border-box;
+}
+
+.asp-page button,
+.asp-page input,
+.asp-page textarea {
+  font: inherit;
+}
+
+.asp-page button {
+  cursor: pointer;
+}
+
+.asp-page button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.asp-page :is(button, a, input, textarea):focus-visible {
+  outline: 2px solid var(--dm-blue-ink);
+  outline-offset: 3px;
+}
+
+/* ==========================================
+   ANIMATED COLORFUL HEADINGS
+   ========================================== */
+
+.asp-page .asp-page-header {
+  text-align: center;
+  padding: 0 10px 18px;
+}
+
+.asp-page .asp-heading {
+  margin: 0;
+  text-align: center;
+  font-weight: 850;
+  letter-spacing: -0.03em;
+}
+
+.asp-page-header h1 {
+  font-size: clamp(30px, 3.3vw, 41px);
+  line-height: 1.18;
+}
+
+@supports (background-clip: text) or
+  (-webkit-background-clip: text) {
+
+  .asp-page :is(
+    .asp-heading,
+    .learn-panel-title h2
+  ) {
+    background: linear-gradient(
+      110deg,
+      var(--dm-blue-ink),
+      var(--dm-lavender-ink),
+      var(--dm-mint-ink),
+      var(--dm-blue-ink)
+    );
+
+    background-size: 240% 100%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+
+    animation: asp-heading-flow
+      8s ease-in-out infinite;
+  }
+}
+
+@keyframes asp-heading-flow {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes asp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.asp-spin {
+  animation: asp-spin 0.85s linear infinite;
+}
+
+/* ==========================================
+   PREMIUM TAB NAVIGATION
+   ========================================== */
+
+.asp-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 9px;
+  flex-wrap: wrap;
+
+  margin: 0 auto 20px;
+}
+
+.asp-tabs button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  min-height: 42px;
+  padding: 10px 17px;
+
+  color: var(--dm-muted);
+  background: var(--dm-surface);
+
+  border: 1px solid var(--dm-border);
+  border-radius: 12px;
+
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.asp-tabs button.active {
+  color: var(--dm-lavender-ink);
+  background: var(--dm-lavender);
+  border-color: var(--asp-violet);
+}
+
+.asp-tabs button:not(.active):hover {
+  border-color: var(--asp-blue);
+  color: var(--dm-blue-ink);
+}
+
+/* ==========================================
+   AI WORKSPACE
+   ========================================== */
+
+.asp-workspace {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(270px, 330px);
+
+  gap: 15px;
+  align-items: start;
+}
+
+.asp-panel {
+  min-width: 0;
+
+  background: var(--dm-surface);
+
+  border: 1px solid var(--dm-border);
+
+  border-top: 3px solid
+    var(--panel-line, var(--asp-violet));
+
+  border-radius: 19px;
+  box-shadow: var(--dm-shadow);
+}
+
+.asp-chat {
+  --panel-line: var(--asp-violet);
+
+  display: flex;
+  flex-direction: column;
+
+  height: max(
+    570px,
+    calc(100dvh - 240px)
+  );
+
+  overflow: hidden;
+}
+
+.asp-chat-header,
+.asp-panel-header {
+  display: grid;
+
+  grid-template-columns:
+    38px minmax(0, 1fr) 38px;
+
+  align-items: center;
+
+  gap: 8px;
+  padding: 13px;
+
+  border-bottom: 1px solid var(--dm-border);
+}
+
+.asp-chat-title h2,
+.asp-panel-header h2,
+.asp-profile h2 {
+  font-size: 17px;
+}
+
+.asp-chat-title p {
+  text-align: center;
+  margin: 3px 0 0;
+  color: var(--dm-muted);
+  font-size: 11px;
+}
+
+.asp-ai-avatar {
+  display: grid;
+  place-items: center;
+
+  width: 38px;
+  height: 38px;
+
+  flex-shrink: 0;
+
+  border-radius: 12px;
+
+  background: var(--dm-lavender);
+  color: var(--dm-lavender-ink);
+
+  border: 1px solid color-mix(
+    in srgb,
+    var(--asp-violet) 45%,
+    transparent
+  );
+}
+
+.asp-icon-button {
+  width: 36px;
+  height: 36px;
+
+  display: grid;
+  place-items: center;
+
+  color: var(--dm-muted);
+  background: var(--dm-surface-alt);
+
+  border: 1px solid var(--dm-border);
+  border-radius: 10px;
+}
+
+.asp-icon-button:not(:disabled):hover {
+  color: var(--dm-blue-ink);
+  border-color: var(--asp-blue);
+}
+
+/* ==========================================
+   CHAT WELCOME SCREEN
+   ========================================== */
+
+.asp-chat-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+
+  padding: 23px 20px;
+
+  background: linear-gradient(
+    180deg,
+    color-mix(
+      in srgb,
+      var(--dm-lavender) 16%,
+      var(--dm-surface)
+    ),
+    var(--dm-surface) 65%
+  );
+}
+
+.asp-empty,
+.asp-welcome {
+  text-align: center;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 13px;
+}
+
+.asp-empty {
+  min-height: 140px;
+  color: var(--dm-muted);
+}
+
+.asp-welcome {
+  min-height: 100%;
+  padding: 16px 0;
+}
+
+.asp-welcome-icon {
+  display: grid;
+  place-items: center;
+
+  width: 79px;
+  height: 79px;
+
+  border-radius: 24px;
+
+  background: var(--dm-lavender);
+  color: var(--dm-lavender-ink);
+
+  border: 1px solid var(--asp-violet);
+
+  box-shadow: 0 10px 30px color-mix(
+    in srgb,
+    var(--asp-violet) 16%,
+    transparent
+  );
+}
+
+.asp-welcome h2 {
+  font-size: clamp(24px, 2.8vw, 33px);
+}
+
+.asp-welcome p,
+.asp-muted {
+  color: var(--dm-muted);
+  font-size: 12px;
+  line-height: 1.65;
+  margin: 0;
+}
+
+.asp-suggestions {
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  gap: 10px;
+
+  max-width: 590px;
+  width: 100%;
+  margin-top: 7px;
+}
+
+.asp-suggestions button {
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+  padding: 13px 11px;
+
+  min-width: 0;
+  text-align: left;
+
+  color: var(--dm-text);
+  background: var(--dm-surface-alt);
+
+  border: 1px solid var(--dm-border);
+  border-radius: 12px;
+  font-size: 12px;
+}
+
+.asp-suggestions button span {
+  flex: 1;
+}
+
+.asp-suggestions svg {
+  flex-shrink: 0;
+  color: var(--dm-lavender-ink);
+}
+
+.asp-suggestions button:not(:disabled):hover {
+  border-color: var(--asp-violet);
+  background: var(--dm-lavender);
+}
+
+/* ==========================================
+   PREMIUM CHAT MESSAGES
+   ========================================== */
+
+.asp-turn {
+  display: grid;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.asp-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.asp-user-message {
+  justify-content: flex-end;
+}
+
+.asp-user-bubble {
+  max-width: 85%;
+  padding: 12px 16px;
+
+  border-radius: 17px 17px 5px 17px;
+
+  color: var(--dm-text);
+  background: var(--dm-blue);
+
+  border: 1px solid color-mix(
+    in srgb,
+    var(--asp-blue) 50%,
+    transparent
+  );
+
+  font-size: 14px;
+  line-height: 1.65;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.asp-answer {
+  flex: 1;
+  min-width: 0;
+
+  padding: 13px 15px;
+
+  border: 1px solid var(--dm-border);
+  background: var(--dm-surface);
+
+  border-radius: 5px 17px 17px 17px;
+}
+
+.asp-assistant-label {
+  display: block;
+
+  margin-bottom: 9px;
+
+  font-size: 12px;
+  color: var(--dm-lavender-ink);
+}
+
+/* ==========================================
+   AI MARKDOWN FORMATTING
+   ========================================== */
+
+.asp-markdown {
+  font-size: 14px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.asp-markdown :is(
+  p, ul, ol, pre, blockquote, table
+) {
+  margin: 0 0 12px;
+}
+
+.asp-markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.asp-markdown :is(ul, ol) {
+  padding-left: 21px;
+}
+
+.asp-markdown :is(h1, h2, h3, h4) {
+  margin: 14px 0 8px;
+  color: var(--dm-blue-ink);
+  line-height: 1.4;
+}
+
+.asp-markdown h1 { font-size: 21px; }
+.asp-markdown h2 { font-size: 18px; }
+.asp-markdown h3 { font-size: 16px; }
+
+.asp-markdown pre {
+  overflow: auto;
+
+  background: var(--dm-bg);
+  border: 1px solid var(--dm-border);
+
+  padding: 12px;
+  border-radius: 10px;
+
+  white-space: pre;
+}
+
+.asp-markdown code {
+  font-size: 0.9em;
+}
+
+.asp-markdown :not(pre) > code {
+  background: var(--dm-surface-alt);
+  border-radius: 4px;
+  padding: 2px 4px;
+}
+
+.asp-markdown blockquote {
+  border-left: 3px solid var(--asp-violet);
+  padding-left: 12px;
+  color: var(--dm-muted);
+}
+
+.asp-markdown table {
+  display: block;
+  overflow-x: auto;
+
+  max-width: 100%;
+  border-collapse: collapse;
+}
+
+.asp-markdown :is(td, th) {
+  border: 1px solid var(--dm-border);
+  padding: 8px;
+}
+
+/* ==========================================
+   SOURCE REFERENCES
+   ========================================== */
+
+.asp-sources {
+  margin-top: 15px;
+  border-top: 1px solid var(--dm-border);
+  padding-top: 10px;
+}
+
+.asp-sources > strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  font-size: 11px;
+  color: var(--dm-blue-ink);
+}
+
+.asp-source-list {
+  display: flex;
+  flex-wrap: wrap;
+
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.asp-source-list span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+
+  padding: 5px 8px;
+  max-width: 100%;
+
+  overflow-wrap: anywhere;
+
+  color: var(--dm-blue-ink);
+  background: var(--dm-blue);
+
+  font-size: 10px;
+  border-radius: 7px;
+}
+
+.asp-thinking {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  color: var(--dm-muted);
+  padding: 10px;
+  font-size: 13px;
+}
+
+/* ==========================================
+   AI MESSAGE COMPOSER
+   ========================================== */
+
+.asp-composer {
+  margin: 8px 14px 0;
+  padding: 11px;
+
+  border: 1px solid var(--asp-violet);
+  border-radius: 15px;
+
+  background: var(--dm-surface-alt);
+}
+
+.asp-context {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  color: var(--dm-lavender-ink);
+
+  font-size: 11px;
+  font-weight: 700;
+
+  margin-bottom: 7px;
+}
+
+.asp-context span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.asp-composer textarea {
+  display: block;
+
+  width: 100%;
+  min-height: 58px;
+  max-height: 125px;
+
+  resize: vertical;
+
+  background: transparent;
+  color: var(--dm-text);
+
+  border: 0;
+  outline: 0;
+
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.asp-composer:focus-within {
+  border-color: var(--asp-blue);
+
+  box-shadow: 0 0 0 3px color-mix(
+    in srgb,
+    var(--asp-blue) 12%,
+    transparent
+  );
+}
+
+.asp-composer textarea:focus-visible {
+  outline: 0;
+}
+
+.asp-composer-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.asp-composer-footer > span,
+.asp-chat-note {
+  font-size: 10px;
+  color: var(--dm-muted);
+}
+
+.asp-send,
+.asp-primary {
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  color: #ffffff;
+
+  background: linear-gradient(
+    120deg,
+    #2563eb,
+    #6d28d9
+  );
+
+  border: 0;
+  border-radius: 11px;
+
+  text-decoration: none;
+  font-weight: 750;
+}
+
+.asp-send {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+}
+
+.asp-primary {
+  padding: 11px 14px;
+  min-height: 39px;
+  font-size: 12px;
+}
+
+.asp-primary:hover,
+.asp-send:not(:disabled):hover {
+  background: linear-gradient(
+    120deg,
+    #1d4ed8,
+    #5b21b6
+  );
+}
+
+.asp-chat-note {
+  margin: 6px 12px 9px;
+  text-align: center;
+}
+
+/* ==========================================
+   ERRORS AND CONFIRMATION
+   ========================================== */
+
+.asp-error,
+.asp-confirm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  font-size: 12px;
+  line-height: 1.6;
+
+  padding: 10px 12px;
+  margin: 6px 14px;
+
+  border-radius: 10px;
+
+  background: var(--dm-rose);
+  color: var(--dm-danger);
+}
+
+.asp-error > span,
+.asp-confirm > span {
+  flex: 1;
+}
+
+.asp-error svg {
+  flex-shrink: 0;
+}
+
+.asp-confirm {
+  flex-wrap: wrap;
+}
+
+.asp-danger {
+  background: #b91c1c;
+  color: #ffffff;
+
+  border: 0;
+  border-radius: 8px;
+
+  padding: 7px 10px;
+  font-size: 12px;
+}
+
+.asp-action {
+  display: inline-flex;
+
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+
+  color: var(--dm-blue-ink);
+
+  background: transparent;
+  border: 0;
+
+  padding: 7px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ==========================================
+   DOCUMENT MEMORY
+   ========================================== */
+
+.asp-sidebar {
+  display: grid;
+  gap: 14px;
+}
+
+.asp-memory {
+  --panel-line: var(--asp-blue);
+  padding: 0 12px 13px;
+}
+
+.asp-memory .asp-panel-header {
+  padding: 12px 0;
+}
+
+.asp-memory .asp-panel-header > svg {
+  color: var(--dm-blue-ink);
+  justify-self: center;
+}
+
+.asp-memory-count {
+  color: var(--dm-muted);
+  text-align: center;
+  font-size: 12px;
+  margin: 13px 0;
+}
+
+.asp-auto {
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+  text-align: left;
+
+  border: 1px solid var(--dm-border);
+
+  background: var(--dm-surface-alt);
+  color: var(--dm-text);
+
+  border-radius: 11px;
+  padding: 11px;
+  font-size: 12px;
+}
+
+.asp-auto span {
+  flex: 1;
+  font-weight: 700;
+}
+
+.asp-auto.selected,
+.asp-document.selected {
+  color: var(--dm-lavender-ink);
+  background: var(--dm-lavender);
+  border-color: var(--asp-violet);
+}
+
+.asp-filter {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  margin: 12px 0 10px;
+  padding: 9px 10px;
+
+  border: 1px solid var(--dm-border);
+  background: var(--dm-bg);
+
+  border-radius: 10px;
+  color: var(--dm-muted);
+}
+
+.asp-filter input {
+  width: 100%;
+  min-width: 0;
+
+  border: 0;
+  outline: 0;
+
+  background: transparent;
+  color: var(--dm-text);
+
+  font-size: 12px;
+}
+
+.asp-documents {
+  display: grid;
+  gap: 8px;
+
+  max-height: 300px;
+  overflow: auto;
+
+  margin-bottom: 12px;
+  padding: 1px;
+}
+
+.asp-documents > .asp-muted {
+  text-align: center;
+  padding: 18px 8px;
+}
+
+.asp-document {
+  border: 1px solid var(--dm-border);
+
+  background: var(--dm-surface-alt);
+
+  border-radius: 12px;
+  padding: 3px;
+}
+
+.asp-document-select {
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+  text-align: left;
+
+  gap: 8px;
+  padding: 8px;
+
+  border: 0;
+  background: transparent;
+  color: inherit;
+
+  min-width: 0;
+}
+
+.asp-doc-icon {
+  display: grid;
+  place-items: center;
+
+  width: 36px;
+  height: 39px;
+
+  flex-shrink: 0;
+
+  background: var(--dm-rose);
+  color: var(--dm-rose-ink);
+
+  border-radius: 10px;
+}
+
+.asp-doc-info {
+  display: grid;
+  gap: 3px;
+
+  flex: 1;
+  min-width: 0;
+}
+
+.asp-doc-info strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  font-size: 12px;
+  color: var(--dm-text);
+}
+
+.asp-doc-info small {
+  font-size: 10px;
+  color: var(--dm-muted);
+}
+
+.asp-doc-info .asp-ready {
+  color: var(--dm-mint-ink);
+  font-weight: 700;
+}
+
+.asp-doc-info .asp-unready {
+  color: var(--dm-sand-ink);
+  font-weight: 700;
+}
+
+.asp-prepare {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  width: 100%;
+  padding: 7px;
+
+  border: 1px solid var(--asp-blue);
+  background: var(--dm-blue);
+  color: var(--dm-blue-ink);
+
+  border-radius: 8px;
+
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.asp-memory > .asp-primary {
+  width: 100%;
+}
+
+/* ==========================================
+   ADAPTIVE LEARNING PROFILE
+   ========================================== */
+
+.asp-profile {
+  --panel-line: var(--asp-mint);
+
+  padding: 16px 14px;
+  text-align: center;
+}
+
+.asp-mastery {
+  display: grid;
+  gap: 4px;
+
+  margin: 16px 0 12px;
+}
+
+.asp-mastery strong {
+  font-size: 32px;
+  line-height: 1.1;
+
+  color: var(--dm-mint-ink);
+
+  font-weight: 850;
+}
+
+.asp-mastery span,
+.asp-profile-stats span {
+  color: var(--dm-muted);
+  font-size: 11px;
+}
+
+.asp-track {
+  height: 7px;
+  border-radius: 20px;
+  background: var(--dm-surface-alt);
+  overflow: hidden;
+}
+
+.asp-track span {
+  display: block;
+  height: 100%;
+
+  border-radius: 20px;
+
+  background: linear-gradient(
+    90deg,
+    #4f83f1,
+    #9871ed,
+    #27b18a
+  );
+}
+
+.asp-profile-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 12px 0 8px;
+}
+
+.asp-profile-stats > div {
+  display: grid;
+  gap: 3px;
+
+  padding: 10px;
+
+  background: var(--dm-surface-alt);
+  border-radius: 10px;
+}
+
+.asp-profile-stats strong {
+  font-size: 19px;
+}
+
+.asp-profile > .asp-muted {
+  margin: 15px 0;
+}
+
+/* ==========================================
+   EXISTING ADAPTIVE QUIZZES
+   REMOVE OLD HERO BANNER
+   ========================================== */
+
+.asp-practice[hidden] {
+  display: none;
+}
+
+.asp-page .learning-page {
+  max-width: none;
+  padding: 0;
+}
+
+.asp-page .learning-page > .learn-back,
+.asp-page .learning-page > .learn-hero {
+  display: none;
+}
+
+.asp-page .learn-metrics {
+  margin: 0 0 17px;
+}
+
+.asp-page .learn-metric {
+  --line: var(--asp-blue);
+
+  flex-direction: column;
+  align-items: center;
+
+  text-align: center;
+  gap: 9px;
+
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--line);
+
+  border-radius: 17px;
+}
+
+.asp-page .learn-metric:has(.violet) {
+  --line: var(--asp-violet);
+}
+
+.asp-page .learn-metric:has(.green) {
+  --line: var(--asp-mint);
+}
+
+.asp-page .learn-metric:has(.amber) {
+  --line: var(--asp-amber);
+}
+
+.asp-page .learn-panel {
+  border: 1px solid var(--asp-violet);
+  border-top: 3px solid var(--asp-violet);
+}
+
+.asp-page .learn-sidebar .learn-panel {
+  border-color: var(--asp-blue);
+}
+
+.asp-page .learn-panel-title {
+  justify-content: center;
+  text-align: center;
+  flex: 1;
+}
+
+.asp-page .learn-form label {
+  text-align: center;
+  color: var(--dm-lavender-ink);
+}
+
+/* ==========================================
+   PREMIUM PROGRESS KPI CARDS
+   ========================================== */
+
+.asp-progress {
+  display: grid;
+  gap: 18px;
+}
+
+.asp-metrics {
+  display: grid;
+
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+
+  gap: 14px;
+}
+
+.asp-metric {
+  --line: var(--asp-blue);
+  --tint: var(--dm-blue);
+  --ink: var(--dm-blue-ink);
+
+  display: flex;
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  text-align: center;
+  gap: 9px;
+
+  min-height: 145px;
+  padding: 16px 9px;
+
+  background: linear-gradient(
+    150deg,
+    var(--tint),
+    var(--dm-surface) 78%
+  );
+
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--line);
+
+  border-radius: 17px;
+  box-shadow: var(--dm-shadow);
+}
+
+.asp-metric.violet {
+  --line: var(--asp-violet);
+  --tint: var(--dm-lavender);
+  --ink: var(--dm-lavender-ink);
+}
+
+.asp-metric.mint {
+  --line: var(--asp-mint);
+  --tint: var(--dm-mint);
+  --ink: var(--dm-mint-ink);
+}
+
+.asp-metric.amber {
+  --line: var(--asp-amber);
+  --tint: var(--dm-sand);
+  --ink: var(--dm-sand-ink);
+}
+
+.asp-metric-icon {
+  display: grid;
+  place-items: center;
+
+  width: 42px;
+  height: 42px;
+
+  color: var(--ink);
+  background: var(--tint);
+
+  border: 1px solid color-mix(
+    in srgb,
+    var(--line) 50%,
+    transparent
+  );
+
+  border-radius: 13px;
+}
+
+.asp-metric > span:not(.asp-metric-icon) {
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.asp-metric > strong {
+  font-size: 26px;
+  font-weight: 850;
+}
+
+.asp-topics {
+  --panel-line: var(--asp-mint);
+
+  padding: 22px;
+  text-align: center;
+}
+
+.asp-topics > h2 {
+  font-size: 21px;
+  margin: 0 0 20px;
+}
+
+.asp-topic-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      auto-fit,
+      minmax(min(100%, 240px), 1fr)
+    );
+
+  gap: 12px;
+  margin-bottom: 20px;
+  text-align: left;
+}
+
+.asp-topic {
+  min-width: 0;
+
+  border: 1px solid var(--dm-border);
+  border-radius: 12px;
+
+  background: var(--dm-surface-alt);
+  padding: 14px;
+}
+
+.asp-topic > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+
+  margin-bottom: 10px;
+  font-size: 13px;
+
+  overflow-wrap: anywhere;
+}
+
+.asp-topic b {
+  color: var(--dm-mint-ink);
+}
+
+.asp-topic p {
+  font-size: 11px;
+  color: var(--dm-muted);
+  margin: 8px 0 0;
+}
+
+/* ==========================================
+   RESPONSIVE TABLET
+   ========================================== */
+
+@media (max-width: 900px) {
+
+  .asp-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .asp-chat {
+    height: 650px;
+    max-height: 85dvh;
+    min-height: 420px;
+  }
+
+  .asp-sidebar {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .asp-metrics {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ==========================================
+   RESPONSIVE MOBILE
+   ========================================== */
+
+@media (max-width: 600px) {
+
+  .asp-tabs {
+    gap: 5px;
+    margin-bottom: 12px;
+  }
+
+  .asp-tabs button {
+    font-size: 11px;
+    padding: 9px 8px;
+    gap: 4px;
+  }
+
+  .asp-tabs svg {
+    width: 15px;
+  }
+
+  .asp-sidebar {
+    grid-template-columns: 1fr;
+  }
+
+  .asp-chat-scroll {
+    padding: 14px 10px;
+  }
+
+  .asp-suggestions {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .asp-welcome {
+    gap: 9px;
+  }
+
+  .asp-welcome-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+  }
+
+  .asp-welcome-icon svg {
+    width: 30px;
+  }
+
+  .asp-ai-message {
+    gap: 6px;
+  }
+
+  .asp-ai-message > .asp-ai-avatar {
+    width: 27px;
+    height: 27px;
+    border-radius: 9px;
+  }
+
+  .asp-answer {
+    padding: 10px;
+  }
+
+  .asp-markdown,
+  .asp-user-bubble {
+    font-size: 13px;
+  }
+
+  .asp-composer {
+    margin: 7px 9px 0;
+    padding: 9px;
+  }
+
+  .asp-metrics {
+    gap: 8px;
+  }
+
+  .asp-metric {
+    min-height: 120px;
+  }
+
+  .asp-topics {
+    padding: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .asp-page :is(
+    .asp-heading,
+    .learn-panel-title h2
+  ) {
+    animation: none;
+  }
+}

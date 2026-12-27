@@ -1,0 +1,976 @@
+/* ==========================================
+   DOCUMIND PREMIUM AI STUDIO
+   ========================================== */
+
+.dm-ai-studio-page {
+  --studio-blue: #4c86f7;
+  --studio-purple: #9b6af3;
+  --studio-green: #25ad83;
+  --studio-amber: #e4a03b;
+
+  min-width: 0;
+  width: 100%;
+}
+
+/* ==========================================
+   CENTER ALIGNED AI STUDIO HEADING
+   ========================================== */
+
+.dm-ai-studio-page .dm-ai-studio-header {
+  padding: 7px 12px 16px;
+  text-align: center;
+
+  animation: studio-enter 0.45s ease-out both;
+}
+
+.dm-ai-studio-page .dm-ai-studio-title {
+  margin: 0;
+
+  font-size: clamp(30px, 3.3vw, 41px);
+
+  line-height: 1.18;
+  font-weight: 850;
+
+  letter-spacing: -0.045em;
+
+  color: var(--dm-text);
+}
+
+/* ==========================================
+   PREMIUM CENTER ALIGNED HEADINGS
+   ========================================== */
+
+.dm-ai-studio-page .rag-upload-card h2,
+.dm-ai-studio-page .dm-dropzone h3,
+.dm-ai-studio-page .rag-preparation-header h2,
+.dm-ai-studio-page .rag-panel-header strong,
+.dm-ai-studio-page .rag-welcome h1,
+.dm-ai-studio-page .rag-confirm-content h2 {
+
+  text-align: center;
+
+  font-weight: 800;
+}
+
+/* ==========================================
+   ANIMATED GRADIENT HEADINGS
+   ========================================== */
+
+@supports (
+  (-webkit-background-clip: text) or
+  (background-clip: text)
+) {
+
+  .dm-ai-studio-page .dm-ai-studio-title,
+  .dm-ai-studio-page .rag-upload-card h2,
+  .dm-ai-studio-page .dm-dropzone h3,
+  .dm-ai-studio-page .rag-preparation-header h2,
+  .dm-ai-studio-page .rag-panel-header strong,
+  .dm-ai-studio-page .rag-welcome h1,
+  .dm-ai-studio-page .rag-welcome p,
+  .dm-ai-studio-page .rag-confirm-content h2 {
+
+    background: linear-gradient(
+      110deg,
+      var(--dm-blue-ink),
+      var(--dm-lavender-ink),
+      var(--dm-mint-ink),
+      var(--dm-blue-ink)
+    );
+
+    background-size: 240% 100%;
+
+    background-clip: text;
+    -webkit-background-clip: text;
+
+    -webkit-text-fill-color: transparent;
+
+    animation: studio-title-flow 8s ease-in-out infinite;
+  }
+}
+
+@keyframes studio-title-flow {
+
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes studio-enter {
+
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==========================================
+   LIGHT AND DARK THEME INTEGRATION
+   ========================================== */
+
+.dm-ai-studio-page .rag-root {
+
+  --rag-bg: var(--dm-bg);
+  --rag-surface: var(--dm-surface);
+  --rag-alt: var(--dm-surface-alt);
+
+  --rag-text: var(--dm-text);
+  --rag-muted: var(--dm-muted);
+  --rag-border: var(--dm-border);
+
+  --rag-shadow: var(--dm-shadow);
+  --rag-user: var(--dm-blue);
+
+  --rag-primary: var(--dm-blue-ink);
+  --rag-primary-soft: var(--dm-blue);
+
+  --rag-success: var(--dm-mint-ink);
+  --rag-success-soft: var(--dm-mint);
+}
+
+/* ==========================================
+   PREMIUM UPLOAD SCREEN
+   ========================================== */
+
+.dm-ai-studio-page .rag-upload-screen {
+
+  min-height: max(
+    420px,
+    calc(100dvh - 235px)
+  );
+
+  padding: 18px 12px 26px;
+}
+
+.dm-ai-studio-page .rag-upload-container {
+  max-width: 740px;
+}
+
+.dm-ai-studio-page .rag-upload-card,
+.dm-ai-studio-page .rag-preparation {
+
+  background: var(--rag-surface);
+
+  border: 1.5px solid
+    color-mix(
+      in srgb,
+      var(--studio-blue) 70%,
+      var(--rag-border)
+    );
+
+  border-top: 3px solid var(--studio-blue);
+
+  border-radius: 23px;
+
+  padding: 24px;
+
+  box-shadow: var(--dm-shadow);
+}
+
+/* ==========================================
+   PREMIUM DRAG AND DROP AREA
+   ========================================== */
+
+.dm-ai-studio-page .rag-upload-card .dm-dropzone {
+
+  min-height: 300px;
+
+  padding: 26px 20px;
+
+  gap: 13px;
+
+  border: 1.5px dashed var(--studio-purple);
+
+  border-radius: 19px;
+
+  background:
+
+    radial-gradient(
+      ellipse at 50% 0%,
+      var(--dm-lavender),
+      transparent 72%
+    ),
+
+    var(--rag-alt);
+}
+
+.dm-ai-studio-page .rag-upload-card .dm-dropzone.dragging {
+
+  background: var(--dm-mint);
+
+  border-color: var(--studio-green);
+}
+
+/* ==========================================
+   PREMIUM UPLOAD ICON
+   ========================================== */
+
+.dm-ai-studio-page .dm-upload-symbol {
+
+  width: 74px;
+  height: 74px;
+
+  border-radius: 23px;
+
+  background: var(--dm-blue);
+
+  color: var(--dm-blue-ink);
+
+  border: 1px solid
+    color-mix(
+      in srgb,
+      var(--studio-blue) 42%,
+      transparent
+    );
+
+  box-shadow:
+    0 8px 24px
+    color-mix(
+      in srgb,
+      var(--studio-blue) 16%,
+      transparent
+    );
+}
+
+.dm-ai-studio-page .dm-dropzone h3 {
+
+  font-size: clamp(19px, 2.2vw, 25px);
+
+  letter-spacing: -0.035em;
+}
+
+.dm-ai-studio-page .dm-dropzone p {
+  font-size: 13px;
+}
+
+/* ==========================================
+   PREMIUM ACTION BUTTONS
+   ========================================== */
+
+.dm-ai-studio-page .dm-work-button,
+.dm-ai-studio-page .rag-primary-button {
+
+  background: linear-gradient(
+    120deg,
+    #2563eb,
+    #6d28d9
+  );
+
+  color: #ffffff;
+
+  border: 1px solid transparent;
+
+  border-radius: 12px;
+
+  font-weight: 750;
+
+  box-shadow:
+    0 5px 15px rgba(79, 70, 229, 0.18);
+}
+
+.dm-ai-studio-page .dm-work-button:not(:disabled):hover,
+.dm-ai-studio-page .rag-primary-button:not(:disabled):hover {
+
+  background: linear-gradient(
+    120deg,
+    #1d4ed8,
+    #5b21b6
+  );
+
+  transform: translateY(-1px);
+}
+
+.dm-ai-studio-page .rag-upload-note,
+.dm-ai-studio-page .rag-preparation-note {
+
+  font-size: 12px;
+
+  text-align: center;
+}
+
+/* ==========================================
+   PDF PREPARATION HEADER
+   ========================================== */
+
+.dm-ai-studio-page .rag-preparation-header {
+
+  display: grid;
+
+  grid-template-columns:
+    minmax(42px, 1fr)
+    minmax(0, auto)
+    minmax(42px, 1fr);
+
+  align-items: center;
+
+  gap: 11px;
+}
+
+.dm-ai-studio-page .rag-preparation-header > div:nth-child(2) {
+  text-align: center;
+}
+
+.dm-ai-studio-page .rag-preparation-header > button {
+  justify-self: end;
+}
+
+.dm-ai-studio-page .rag-preparation-header h2 {
+
+  font-size: clamp(18px, 2vw, 23px);
+
+  letter-spacing: -0.025em;
+}
+
+.dm-ai-studio-page .rag-upload-symbol {
+
+  border: 1px solid
+    color-mix(
+      in srgb,
+      var(--studio-blue) 40%,
+      transparent
+    );
+
+  border-radius: 15px;
+}
+
+.dm-ai-studio-page .rag-selected-file {
+
+  border-radius: 14px;
+
+  background: var(--rag-alt);
+}
+
+/* ==========================================
+   UPLOAD KPI CARDS
+   ========================================== */
+
+.dm-ai-studio-page .rag-upload-metrics > div {
+
+  --metric-line: var(--studio-blue);
+
+  align-items: center;
+
+  justify-content: center;
+
+  text-align: center;
+
+  gap: 7px;
+
+  padding: 15px 9px;
+
+  min-height: 83px;
+
+  border: 1px solid var(--metric-line);
+
+  border-top: 3px solid var(--metric-line);
+
+  border-radius: 13px;
+
+  background: var(--rag-surface);
+}
+
+.dm-ai-studio-page .rag-upload-metrics > div:nth-child(2) {
+  --metric-line: var(--studio-purple);
+}
+
+.dm-ai-studio-page .rag-upload-metrics > div:nth-child(3) {
+  --metric-line: var(--studio-green);
+}
+
+.dm-ai-studio-page .rag-upload-metrics span {
+
+  font-weight: 700;
+
+  color: var(--dm-blue-ink);
+}
+
+.dm-ai-studio-page .rag-upload-metrics > div:nth-child(2) span {
+  color: var(--dm-lavender-ink);
+}
+
+.dm-ai-studio-page .rag-upload-metrics > div:nth-child(3) span {
+  color: var(--dm-mint-ink);
+}
+
+.dm-ai-studio-page .rag-upload-metrics strong {
+
+  font-weight: 800;
+
+  font-size: clamp(15px, 1.8vw, 22px);
+}
+
+/* ==========================================
+   UPLOAD PROGRESS AND TIMELINE
+   ========================================== */
+
+.dm-ai-studio-page .rag-timeline-item.is-active strong {
+  color: var(--dm-blue-ink);
+}
+
+.dm-ai-studio-page .rag-timeline-item.is-complete strong {
+  color: var(--dm-mint-ink);
+}
+
+.dm-ai-studio-page .rag-progress-track {
+  height: 9px;
+}
+
+.dm-ai-studio-page .rag-progress-fill {
+
+  background: linear-gradient(
+    90deg,
+    #2563eb,
+    #8b5cf6,
+    #25ad83
+  );
+}
+
+.dm-ai-studio-page .rag-ready-result {
+
+  border: 1px solid
+    color-mix(
+      in srgb,
+      var(--studio-green) 50%,
+      transparent
+    );
+
+  border-radius: 12px;
+}
+
+/* ==========================================
+   AI CHAT WORKSPACE
+   ========================================== */
+
+.dm-ai-studio-page .rag-workspace {
+
+  height: calc(100dvh - 195px);
+
+  min-height: 520px;
+
+  gap: 13px;
+}
+
+.dm-ai-studio-page .rag-document-toolbar {
+
+  padding: 12px 14px;
+
+  border-radius: 16px;
+
+  border: 1px solid var(--rag-border);
+
+  box-shadow: var(--rag-shadow);
+}
+
+.dm-ai-studio-page .rag-file-details strong {
+
+  font-size: 14px;
+
+  font-weight: 750;
+}
+
+.dm-ai-studio-page .rag-file-symbol {
+
+  background: var(--dm-rose);
+
+  color: var(--dm-rose-ink);
+
+  border-radius: 12px;
+}
+
+.dm-ai-studio-page .rag-ready-badge {
+
+  padding: 7px 11px;
+
+  border-radius: 10px;
+
+  border: 1px solid
+    color-mix(
+      in srgb,
+      var(--studio-green) 45%,
+      transparent
+    );
+
+  font-weight: 750;
+}
+
+.dm-ai-studio-page .rag-secondary-button {
+
+  border-radius: 11px;
+
+  background: var(--rag-alt);
+}
+
+/* ==========================================
+   PREMIUM EQUAL SIZE PANELS
+   ========================================== */
+
+.dm-ai-studio-page .rag-split-layout {
+  gap: 13px;
+}
+
+.dm-ai-studio-page .rag-pdf-panel,
+.dm-ai-studio-page .rag-chat-panel {
+
+  border-radius: 18px;
+
+  border: 1px solid
+    color-mix(
+      in srgb,
+      var(--studio-blue) 55%,
+      var(--rag-border)
+    );
+
+  border-top: 3px solid var(--studio-blue);
+
+  box-shadow: var(--rag-shadow);
+}
+
+.dm-ai-studio-page .rag-chat-panel {
+
+  border-color: color-mix(
+    in srgb,
+    var(--studio-purple) 55%,
+    var(--rag-border)
+  );
+
+  border-top-color: var(--studio-purple);
+}
+
+.dm-ai-studio-page .rag-pdf-panel:fullscreen {
+
+  border: 0;
+
+  border-radius: 0;
+}
+
+/* ==========================================
+   DOCUMENT PREVIEW AND CONVERSATION
+   CENTER ALIGNED HEADINGS
+   ========================================== */
+
+.dm-ai-studio-page .rag-panel-header {
+
+  min-height: 66px;
+
+  padding: 9px 12px;
+
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, auto)
+    minmax(0, 1fr);
+
+  align-content: center;
+
+  align-items: center;
+
+  gap: 3px 8px;
+
+  text-align: center;
+
+  background: var(--rag-surface);
+}
+
+.dm-ai-studio-page .rag-panel-header strong {
+
+  font-size: 16px;
+
+  font-weight: 800;
+}
+
+.dm-ai-studio-page .rag-pdf-panel .rag-panel-header > strong {
+
+  grid-column: 2;
+
+  grid-row: 1;
+}
+
+.dm-ai-studio-page .rag-pdf-panel .rag-panel-header > span {
+
+  grid-column: 2;
+
+  grid-row: 2;
+}
+
+.dm-ai-studio-page .rag-chat-panel .rag-panel-header > div {
+
+  grid-column: 2;
+
+  display: flex !important;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  gap: 3px !important;
+}
+
+.dm-ai-studio-page .rag-chat-panel .rag-panel-header > div > span {
+  min-height: 13px;
+}
+
+.dm-ai-studio-page .rag-chat-panel .rag-panel-header > button {
+
+  grid-column: 3;
+
+  justify-self: end;
+}
+
+/* ==========================================
+   PDF NAVIGATION TOOLBAR
+   ========================================== */
+
+.dm-ai-studio-page .rag-pdf-controls {
+
+  background: var(--rag-alt);
+
+  padding: 6px 9px;
+}
+
+.dm-ai-studio-page .rag-control-group {
+  gap: 3px;
+}
+
+.dm-ai-studio-page .rag-page-form input {
+  border-radius: 8px;
+}
+
+.dm-ai-studio-page .rag-pdf-scroll {
+  padding: 16px;
+}
+
+.dm-ai-studio-page .rag-pdf-canvas {
+
+  box-shadow: 0 5px 22px rgba(0, 0, 0, 0.18);
+}
+
+/* ==========================================
+   AI CHAT AREA
+   ========================================== */
+
+.dm-ai-studio-page .rag-chat-scroll {
+
+  background: linear-gradient(
+
+    180deg,
+
+    color-mix(
+      in srgb,
+      var(--dm-lavender) 15%,
+      var(--rag-surface)
+    ),
+
+    var(--rag-surface) 45%
+  );
+
+  gap: 20px;
+}
+
+.dm-ai-studio-page .rag-welcome h1 {
+
+  font-size: clamp(23px, 2.5vw, 32px);
+
+  letter-spacing: -0.035em;
+}
+
+.dm-ai-studio-page .rag-welcome p {
+  font-weight: 650;
+}
+
+/* ==========================================
+   USER CHAT BUBBLE
+   ========================================== */
+
+.dm-ai-studio-page .rag-user-bubble {
+
+  background: var(--dm-blue);
+
+  color: var(--rag-text);
+
+  border: 1px solid
+    color-mix(
+      in srgb,
+      var(--studio-blue) 33%,
+      transparent
+    );
+
+  border-radius: 17px 17px 5px 17px;
+
+  line-height: 1.75;
+}
+
+/* ==========================================
+   AI RESPONSE CARD
+   ========================================== */
+
+.dm-ai-studio-page .rag-assistant-message {
+
+  padding: 16px;
+
+  border: 1px solid var(--rag-border);
+
+  border-radius: 17px;
+
+  background: var(--rag-surface);
+
+  box-shadow: var(--rag-shadow);
+}
+
+.dm-ai-studio-page .rag-markdown {
+
+  font-size: 13px;
+
+  line-height: 1.85;
+}
+
+/* ==========================================
+   AI SOURCE REFERENCES
+   ========================================== */
+
+.dm-ai-studio-page .rag-sources-heading {
+
+  justify-content: center;
+
+  color: var(--dm-blue-ink);
+}
+
+.dm-ai-studio-page .rag-source-list {
+
+  justify-content: center;
+}
+
+.dm-ai-studio-page .rag-source-button {
+
+  border-radius: 9px;
+
+  border-color: color-mix(
+    in srgb,
+    var(--studio-blue) 40%,
+    transparent
+  );
+}
+
+/* ==========================================
+   PREMIUM AI CHAT INPUT
+   ========================================== */
+
+.dm-ai-studio-page .rag-composer-area {
+
+  background: var(--rag-surface);
+
+  padding: 11px 15px 10px;
+}
+
+.dm-ai-studio-page .rag-composer {
+
+  background: var(--rag-alt);
+
+  border: 1px solid
+    color-mix(
+      in srgb,
+      var(--studio-purple) 65%,
+      var(--rag-border)
+    );
+
+  border-radius: 18px;
+
+  padding: 12px 13px;
+
+  box-shadow: var(--rag-shadow);
+}
+
+.dm-ai-studio-page .rag-composer:focus-within {
+
+  border-color: var(--studio-blue);
+
+  box-shadow: 0 0 0 3px
+
+    color-mix(
+      in srgb,
+      var(--studio-blue) 15%,
+      transparent
+    );
+}
+
+.dm-ai-studio-page .rag-composer textarea {
+  font-size: 14px;
+}
+
+/* ==========================================
+   SEND AND STOP BUTTONS
+   ========================================== */
+
+.dm-ai-studio-page .rag-send-button {
+
+  background: linear-gradient(
+    135deg,
+    #2563eb,
+    #7c3aed
+  );
+
+  color: #ffffff;
+
+  width: 39px;
+  height: 39px;
+
+  box-shadow:
+    0 4px 12px rgba(79, 70, 229, 0.22);
+}
+
+.dm-ai-studio-page .rag-send-button:has(svg.lucide-square) {
+
+  background: #b91c1c;
+}
+
+.dm-ai-studio-page .rag-composer-note,
+.dm-ai-studio-page .rag-character-count {
+
+  color: var(--rag-muted);
+}
+
+/* ==========================================
+   PREMIUM CONFIRMATION DIALOG
+   ========================================== */
+
+.dm-ai-studio-page .rag-confirm-dialog {
+
+  border-radius: 20px;
+
+  border-top: 3px solid var(--studio-purple);
+}
+
+.dm-ai-studio-page .rag-confirm-content {
+
+  padding: 27px 22px 22px;
+}
+
+.dm-ai-studio-page .rag-confirm-content h2 {
+
+  margin: 12px 7px 12px;
+}
+
+.dm-ai-studio-page .rag-confirm-content p {
+  text-align: center;
+}
+
+.dm-ai-studio-page .rag-confirm-actions {
+
+  justify-content: center;
+
+  flex-wrap: wrap;
+}
+
+/* ==========================================
+   MOBILE RESPONSIVE DESIGN
+   ========================================== */
+
+@media (max-width: 760px) {
+
+  .dm-ai-studio-page .dm-ai-studio-header {
+
+    padding: 6px 8px 14px;
+  }
+
+  .dm-ai-studio-page .rag-upload-screen {
+
+    min-height: 400px;
+
+    padding: 10px 0 20px;
+  }
+
+  .dm-ai-studio-page .rag-upload-card,
+  .dm-ai-studio-page .rag-preparation {
+
+    padding: 15px;
+
+    border-radius: 17px;
+  }
+
+  .dm-ai-studio-page .rag-upload-card .dm-dropzone {
+
+    min-height: 260px;
+
+    padding: 20px 12px;
+  }
+
+  .dm-ai-studio-page .rag-workspace {
+
+    height: auto;
+
+    min-height: 0;
+
+    overflow: visible;
+  }
+
+  .dm-ai-studio-page .rag-upload-metrics {
+
+    gap: 7px;
+  }
+
+  .dm-ai-studio-page .rag-upload-metrics > div {
+
+    padding: 10px 5px;
+  }
+
+  .dm-ai-studio-page .rag-panel-header {
+
+    min-height: 62px;
+  }
+
+  .dm-ai-studio-page .rag-assistant-message {
+
+    padding: 12px;
+  }
+
+  .dm-ai-studio-page .rag-composer-area {
+
+    padding-inline: 10px;
+  }
+}
+
+@media (max-width: 380px) {
+
+  .dm-ai-studio-page .rag-preparation-header {
+
+    grid-template-columns: 1fr auto;
+  }
+
+  .dm-ai-studio-page .rag-preparation-header > .rag-upload-symbol {
+
+    display: none;
+  }
+
+  .dm-ai-studio-page .rag-preparation-header h2 {
+
+    font-size: 17px;
+  }
+
+  .dm-ai-studio-page .rag-upload-metrics {
+
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================
+   ACCESSIBILITY
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .dm-ai-studio-page .dm-ai-studio-header,
+  .dm-ai-studio-page .dm-ai-studio-title {
+
+    animation: none;
+  }
+}

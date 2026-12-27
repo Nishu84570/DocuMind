@@ -37,8 +37,7 @@ class ChunkedUploadServiceTest {
     private static final int CHUNK_SIZE =
             8 * 1024 * 1024;
 
-    private static final long MAX_FILE_SIZE =
-            1024L * 1024L * 1024L;
+    private static final long MAX_FILE_SIZE = 50L * 1024L * 1024L;
 
     private static final byte[] PDF_BYTES =
             "%PDF-1.7\nDocuMind Upload Test\n%%EOF"
@@ -1053,7 +1052,7 @@ class ChunkedUploadServiceTest {
        ========================================== */
 
     @Test
-    void shouldRejectFileAboveOneGiB() {
+    void shouldRejectFileAboveFiftyMiB() {
 
         var request = new UploadInitRequest(
                 "large.pdf",
@@ -1191,11 +1190,11 @@ class ChunkedUploadServiceTest {
     }
 
     /* ==========================================
-       TEST 30: EXACT 1 GiB CHUNK BOUNDARY
+       TEST 30: EXACT 50 MiB CHUNK BOUNDARY
        ========================================== */
 
     @Test
-    void shouldCalculateOneGiBChunkBoundary()
+    void shouldCalculateFiftyMiBChunkBoundary()
             throws Exception {
 
         var request = new UploadInitRequest(
@@ -1208,7 +1207,7 @@ class ChunkedUploadServiceTest {
                 uploadService.initialize(request);
 
         assertEquals(
-                128,
+                7,
                 result.totalChunks()
         );
 

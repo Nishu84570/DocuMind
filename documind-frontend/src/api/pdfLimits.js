@@ -1,0 +1,7 @@
+export const PDF_UPLOAD_LIMIT_MB = 50;
+
+export const PDF_UPLOAD_LIMIT_BYTES =
+  PDF_UPLOAD_LIMIT_MB * 1024 * 1024;
+
+export const PDF_UPLOAD_LIMIT_LABEL =
+  `${PDF_UPLOAD_LIMIT_MB} MB`;

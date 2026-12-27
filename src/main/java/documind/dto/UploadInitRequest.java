@@ -1,5 +1,7 @@
 package documind.dto;
 
+import documind.config.PdfUploadLimits;
+
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -22,8 +24,8 @@ public record UploadInitRequest(
                 message = "PDF file is too small."
         )
         @Max(
-                value = 1073741824L,
-                message = "PDF exceeds the maximum 1 GiB limit."
+                value = PdfUploadLimits.MAX_BYTES,
+                message = "PDF exceeds the maximum " + PdfUploadLimits.LABEL + " limit."
         )
         Long fileSizeBytes,
 

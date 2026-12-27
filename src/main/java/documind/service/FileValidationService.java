@@ -1,5 +1,7 @@
 package documind.service;
 
+import documind.config.PdfUploadLimits;
+
 import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.stereotype.Service;
@@ -37,10 +39,8 @@ public class FileValidationService {
 
     private static final long MIB = KIB * 1024L;
 
-    private static final long GIB = MIB * 1024L;
-
-    // Future disk-based PDF upload limit
-    private static final long MAX_PDF_SIZE = GIB;
+    // Shared disk-based PDF upload limit
+    private static final long MAX_PDF_SIZE = PdfUploadLimits.MAX_BYTES;
 
     // Protect existing byte-array based services
     private static final long MAX_IN_MEMORY_PDF_SIZE =
@@ -510,7 +510,7 @@ public class FileValidationService {
         if (size > MAX_PDF_SIZE) {
 
             throw new IllegalArgumentException(
-                    "PDF exceeds the maximum 1 GiB file limit."
+                    "PDF exceeds the maximum " + PdfUploadLimits.LABEL + " file limit."
             );
         }
     }
@@ -643,7 +643,7 @@ public class FileValidationService {
             ) {
 
                 throw new IllegalArgumentException(
-                        "PDF exceeds the maximum 1 GiB limit."
+                        "PDF exceeds the maximum " + PdfUploadLimits.LABEL + " limit."
                 );
             }
 

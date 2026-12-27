@@ -886,7 +886,7 @@ function DocumentWorkspace({ owner }) {
     ) {
 
       toast.error(
-        "PDF must be valid and no larger than 1 GiB."
+        `PDF must be valid and no larger than ${UPLOAD_CONFIG.MAX_FILE_SIZE_LABEL}.`
       );
 
       return;
@@ -1335,7 +1335,7 @@ function DocumentWorkspace({ owner }) {
 
               <p className="rag-upload-note">
 
-                PDF documents up to 1 GiB.
+                PDF documents up to {UPLOAD_CONFIG.MAX_FILE_SIZE_LABEL}.
 
                 Searchable text is required for AI chat.
 

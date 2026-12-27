@@ -1,5 +1,7 @@
 package documind.service;
 
+import documind.config.PdfUploadLimits;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -26,11 +28,7 @@ public class StoredPdfAccessService {
        CONFIGURATION
        ========================================== */
 
-    private static final long MIB =
-            1024L * 1024L;
-
-    private static final long MAX_PDF_SIZE =
-            1024L * MIB;
+    private static final long MAX_PDF_SIZE = PdfUploadLimits.MAX_BYTES;
 
     private static final int MAX_CONCURRENT_INSPECTIONS = 2;
 
@@ -149,7 +147,7 @@ public class StoredPdfAccessService {
              * File-based loading.
              *
              * Do not use Files.readAllBytes().
-             * Do not create a 1 GB byte array.
+             * Do not allocate the entire PDF in a byte array.
              */
 
             try (
@@ -296,7 +294,7 @@ public class StoredPdfAccessService {
 
                     HttpStatus.PAYLOAD_TOO_LARGE,
 
-                    "PDF exceeds the 1 GB limit."
+                    "PDF exceeds the " + PdfUploadLimits.LABEL + " limit."
             );
         }
     }

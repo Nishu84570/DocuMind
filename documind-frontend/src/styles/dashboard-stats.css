@@ -1,0 +1,239 @@
+/* ==========================================
+   PREMIUM KPI GRID
+   ========================================== */
+
+.dm-dashboard .dm-stats-grid {
+  display: grid;
+
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+
+  gap: 14px;
+
+  align-items: stretch;
+}
+
+/* ==========================================
+   COLORFUL KPI CARD
+   ========================================== */
+
+.dm-dashboard .dm-stat-card {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+
+  gap: 9px;
+
+  min-width: 0;
+  min-height: 168px;
+
+  padding: 17px 10px 15px;
+
+  overflow: hidden;
+
+  border-radius: 18px;
+
+  border: 1.5px solid var(--tone-line);
+
+  border-top: 3px solid var(--tone-line);
+
+  background: linear-gradient(
+    155deg,
+    var(--tone-bg) -60%,
+    var(--dm-surface) 64%
+  );
+
+  box-shadow: var(--dm-shadow);
+
+  transition:
+    box-shadow 0.2s,
+    border-color 0.2s;
+}
+
+.dm-dashboard .dm-stat-card:hover {
+  border-color: var(--tone-line);
+
+  box-shadow: var(--dm-shadow-hover);
+}
+
+/* ==========================================
+   KPI ICON
+   ========================================== */
+
+.dm-dashboard .dm-stat-icon {
+  display: grid;
+
+  flex: 0 0 45px;
+
+  place-items: center;
+
+  width: 45px;
+  height: 45px;
+
+  color: var(--tone-ink);
+
+  background: var(--tone-bg);
+
+  border: 1px solid
+    color-mix(
+      in srgb,
+      var(--tone-line) 38%,
+      transparent
+    );
+
+  border-radius: 14px;
+}
+
+/* ==========================================
+   KPI HEADING
+   ========================================== */
+
+.dm-dashboard .dm-stat-card h3 {
+  color: var(--tone-ink);
+
+  margin: 2px 0 0;
+
+  font-size: 12px;
+  font-weight: 750;
+
+  line-height: 1.35;
+
+  text-align: center;
+}
+
+/* ==========================================
+   KPI VALUE
+   ========================================== */
+
+.dm-dashboard .dm-stat-value {
+  color: var(--dm-text);
+
+  font-size: clamp(21px, 2.2vw, 32px);
+
+  font-weight: 800;
+
+  line-height: 1.1;
+
+  letter-spacing: -0.045em;
+
+  font-variant-numeric: tabular-nums;
+
+  max-width: 100%;
+
+  overflow-wrap: anywhere;
+
+  text-align: center;
+}
+
+/* ==========================================
+   KPI CAPTION
+   ========================================== */
+
+.dm-dashboard .dm-stat-caption {
+  color: var(--dm-muted);
+
+  font-size: 11px;
+
+  line-height: 1.4;
+
+  text-align: center;
+}
+
+/* ==========================================
+   LOADING SKELETON
+   ========================================== */
+
+.dm-dashboard .dm-number-skeleton {
+  width: 60px;
+
+  height: 29px;
+
+  border-radius: 8px;
+
+  background: linear-gradient(
+    90deg,
+    var(--dm-surface-alt),
+    var(--tone-bg),
+    var(--dm-surface-alt)
+  );
+
+  background-size: 200% 100%;
+
+  animation: dm-stat-pulse 1.2s linear infinite;
+}
+
+@keyframes dm-stat-pulse {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* ==========================================
+   TABLET RESPONSIVE DESIGN
+   ========================================== */
+
+@media (min-width: 651px) and (max-width: 1100px) {
+
+  .dm-dashboard .dm-stats-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .dm-dashboard .dm-stat-card {
+    grid-column: span 2;
+  }
+
+  .dm-dashboard .dm-stat-card:nth-child(4) {
+    grid-column: 2 / span 2;
+  }
+}
+
+/* ==========================================
+   MOBILE RESPONSIVE DESIGN
+   ========================================== */
+
+@media (min-width: 371px) and (max-width: 650px) {
+
+  .dm-dashboard .dm-stats-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    gap: 10px;
+  }
+
+  .dm-dashboard .dm-stat-card {
+    grid-column: span 2;
+
+    min-height: 155px;
+
+    padding: 14px 8px;
+  }
+
+  .dm-dashboard .dm-stat-card:last-child {
+    grid-column: 2 / span 2;
+  }
+}
+
+@media (max-width: 370px) {
+
+  .dm-dashboard .dm-stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================
+   ACCESSIBILITY
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .dm-dashboard .dm-stat-card {
+    transition: none;
+  }
+
+  .dm-dashboard .dm-number-skeleton {
+    animation: none;
+  }
+}

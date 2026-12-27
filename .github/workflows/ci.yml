@@ -1,0 +1,147 @@
+name: DocuMind verification
+
+on:
+  push:
+    branches: [main]
+
+  pull_request:
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  backend:
+
+    runs-on: ubuntu-latest
+
+    services:
+
+      postgres:
+
+        image: postgres:16-alpine
+
+        env:
+          POSTGRES_DB: documind_db
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-only-password
+
+        ports:
+          - 5432:5432
+
+        options: >-
+          --health-cmd "pg_isready -U postgres -d documind_db"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    env:
+
+      DB_URL: jdbc:postgresql://localhost:5432/documind_db
+
+      DB_USERNAME: postgres
+
+      DB_PASSWORD: ci-only-password
+
+      JWT_SECRET: documind-ci-only-secret-with-at-least-32-bytes
+
+      GEMINI_API_KEY: ci-not-a-real-key
+
+      DOCUMENT_STORAGE_ROOT: ${{ runner.temp }}/documind/documents
+
+      UPLOAD_STORAGE_ROOT: ${{ runner.temp }}/documind/uploads
+
+    steps:
+
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Run backend tests and package
+
+        run: mvn -B -ntp clean verify
+
+      - name: Check executable JAR size
+
+        shell: bash
+
+        run: |
+          jar=$(find target -maxdepth 1 -name '*.jar' -print -quit)
+
+          test -n "$jar"
+
+          bytes=$(stat -c %s "$jar")
+
+          echo "Application JAR: $bytes bytes"
+
+          test "$bytes" -le 104857600
+
+      - name: Upload test reports
+
+        if: always()
+
+        uses: actions/upload-artifact@v4
+
+        with:
+          name: backend-test-reports
+          path: target/surefire-reports/
+          if-no-files-found: ignore
+
+
+  frontend:
+
+    runs-on: ubuntu-latest
+
+    defaults:
+
+      run:
+
+        working-directory: documind-frontend
+
+    steps:
+
+      - name: Checkout source code
+
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+
+        uses: actions/setup-node@v4
+
+        with:
+
+          node-version: '24'
+
+          cache: npm
+
+          cache-dependency-path: documind-frontend/package-lock.json
+
+      - name: Install dependencies
+
+        run: npm ci
+
+      - name: Build production frontend
+
+        run: npm run build
+
+        env:
+
+          VITE_API_BASE_URL: /api
+
+      - name: Verify frontend payload size
+
+        run: |
+          bytes=$(du -sb dist | cut -f1)
+
+          echo "Frontend bundle: $bytes bytes"
+
+          test "$bytes" -le 104857600

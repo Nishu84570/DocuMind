@@ -1,0 +1,634 @@
+/* ==========================================
+   DOCUMIND — PREMIUM IMAGE TO PDF
+   ========================================== */
+
+.dm-convert-page {
+  --convert-blue: #4c86f7;
+  --convert-violet: #9871ed;
+  --convert-amber: #e3a13e;
+  --convert-mint: #27b18a;
+
+  width: 100%;
+  min-width: 0;
+}
+
+/* ==========================================
+   ANIMATED PAGE HEADING
+   ========================================== */
+
+.dm-convert-page .dm-convert-heading {
+  text-align: center;
+  padding: 7px 12px 16px;
+}
+
+.dm-convert-page .dm-convert-heading h1 {
+  margin: 0;
+
+  font-size: clamp(30px, 3.3vw, 41px);
+  line-height: 1.18;
+
+  letter-spacing: -0.045em;
+  font-weight: 850;
+}
+
+.dm-convert-page .itp-page {
+  --itp-accent: var(--dm-lavender-ink);
+
+  gap: 18px;
+  padding: 8px 0 28px;
+}
+
+.dm-convert-page :is(
+  .dm-dropzone h3,
+  .itp-panel-title h2,
+  .itp-settings-header h2,
+  .itp-result-heading h2,
+  .itp-viewer-heading h2
+) {
+  text-align: center;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+@supports (background-clip: text) or
+  (-webkit-background-clip: text) {
+
+  .dm-convert-page :is(
+    .dm-convert-heading h1,
+    .dm-dropzone h3,
+    .itp-panel-title h2,
+    .itp-settings-header h2,
+    .itp-result-heading h2,
+    .itp-viewer-heading h2
+  ) {
+    background: linear-gradient(
+      110deg,
+      var(--dm-blue-ink),
+      var(--dm-lavender-ink),
+      var(--dm-mint-ink),
+      var(--dm-blue-ink)
+    );
+
+    background-size: 240% 100%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+
+    animation: convert-heading-flow
+      8s ease-in-out infinite;
+  }
+}
+
+@keyframes convert-heading-flow {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+/* ==========================================
+   PREMIUM UPLOAD WORKSPACE
+   ========================================== */
+
+.dm-convert-page .itp-empty-page {
+  min-height: max(
+    400px,
+    calc(100dvh - 245px)
+  );
+
+  padding: 16px 0 28px;
+}
+
+.dm-convert-page .itp-initial-upload {
+  width: min(100%, 740px);
+
+  padding: 25px;
+
+  border: 1px solid var(--convert-violet);
+  border-top: 3px solid var(--convert-violet);
+
+  border-radius: 23px;
+
+  background: var(--itp-surface);
+  box-shadow: var(--dm-shadow);
+}
+
+.dm-convert-page
+.itp-initial-upload .dm-dropzone {
+  min-height: 310px;
+
+  padding: 26px 18px;
+  gap: 14px;
+
+  border: 1.5px dashed var(--convert-violet);
+  border-radius: 19px;
+
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      var(--dm-lavender),
+      transparent 75%
+    ),
+    var(--dm-surface-alt);
+}
+
+.dm-convert-page
+.itp-initial-upload .dm-dropzone.dragging {
+  border-color: var(--convert-mint);
+  background: var(--dm-mint);
+}
+
+.dm-convert-page .dm-upload-symbol {
+  width: 74px;
+  height: 74px;
+
+  border-radius: 23px;
+
+  color: var(--dm-lavender-ink);
+  background: var(--dm-lavender);
+
+  border: 1px solid color-mix(
+    in srgb,
+    var(--convert-violet) 55%,
+    transparent
+  );
+
+  box-shadow: 0 8px 24px color-mix(
+    in srgb,
+    var(--convert-violet) 16%,
+    transparent
+  );
+}
+
+.dm-convert-page .dm-dropzone h3 {
+  font-size: clamp(21px, 2.5vw, 27px);
+}
+
+.dm-convert-page .dm-dropzone p {
+  font-size: 13px;
+}
+
+/* ==========================================
+   COLORFUL KPI CARDS
+   ========================================== */
+
+.dm-convert-page .itp-stats {
+  gap: 14px;
+}
+
+.dm-convert-page .itp-stat {
+  --card-line: var(--convert-blue);
+
+  min-height: 148px;
+  gap: 10px;
+
+  border: 1px solid color-mix(
+    in srgb,
+    var(--card-line) 75%,
+    var(--itp-border)
+  );
+
+  border-top: 3px solid var(--card-line);
+  border-radius: 17px;
+
+  background: linear-gradient(
+    155deg,
+    var(--tone-bg),
+    var(--itp-surface) 78%
+  );
+
+  box-shadow: var(--dm-shadow);
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.dm-convert-page .itp-stat.tone-amber {
+  --card-line: var(--convert-amber);
+}
+
+.dm-convert-page .itp-stat.tone-mint {
+  --card-line: var(--convert-mint);
+}
+
+.dm-convert-page .itp-stat::before {
+  display: none;
+}
+
+.dm-convert-page .itp-stat-icon {
+  width: 46px;
+  height: 46px;
+
+  background: var(--tone-bg);
+
+  border: 1px solid color-mix(
+    in srgb,
+    var(--card-line) 50%,
+    transparent
+  );
+}
+
+.dm-convert-page .itp-stat > strong {
+  font-weight: 850;
+  order: 2;
+}
+
+.dm-convert-page .itp-stat > span {
+  order: 1;
+  font-weight: 750;
+}
+
+/* ==========================================
+   PREMIUM WORKSPACE PANELS
+   ========================================== */
+
+.dm-convert-page .itp-converter-workspace {
+  gap: 16px;
+}
+
+.dm-convert-page :is(
+  .itp-arrangement-panel,
+  .itp-settings-panel,
+  .itp-result,
+  .itp-viewer
+) {
+  --panel-line: var(--convert-blue);
+
+  border: 1px solid color-mix(
+    in srgb,
+    var(--panel-line) 65%,
+    var(--itp-border)
+  );
+
+  border-top: 3px solid var(--panel-line);
+  border-radius: 19px;
+
+  box-shadow: var(--dm-shadow);
+}
+
+.dm-convert-page .itp-settings-panel {
+  --panel-line: var(--convert-violet);
+}
+
+.dm-convert-page .itp-result {
+  --panel-line: var(--convert-mint);
+}
+
+.dm-convert-page .itp-arrangement-panel {
+  min-height: 560px;
+}
+
+/* ==========================================
+   CENTER ALIGNED PANEL HEADINGS
+   ========================================== */
+
+.dm-convert-page .itp-arrangement-header {
+  flex-direction: column;
+  align-items: stretch;
+
+  gap: 14px;
+  padding: 18px;
+}
+
+.dm-convert-page :is(
+  .itp-panel-title,
+  .itp-settings-header,
+  .itp-result-heading
+) {
+  display: grid;
+
+  grid-template-columns:
+    42px minmax(0, 1fr) 42px;
+
+  align-items: center;
+
+  gap: 9px;
+
+  text-align: center;
+}
+
+.dm-convert-page :is(
+  .itp-panel-title,
+  .itp-settings-header,
+  .itp-result-heading
+) h2 {
+  font-size: clamp(17px, 1.8vw, 21px);
+}
+
+.dm-convert-page :is(
+  .itp-panel-icon,
+  .itp-settings-icon,
+  .itp-success-icon
+) {
+  width: 42px;
+  height: 42px;
+
+  border: 1px solid var(--itp-border);
+}
+
+.dm-convert-page .itp-arrangement-actions {
+  justify-content: center;
+  width: 100%;
+}
+
+.dm-convert-page .itp-add-button {
+  flex: 0 1 auto;
+}
+
+.dm-convert-page .itp-arrangement-toolbar {
+  background: var(--dm-surface-alt);
+}
+
+/* ==========================================
+   IMAGE ARRANGEMENT CANVAS
+   ========================================== */
+
+.dm-convert-page .itp-arrangement-scroll {
+  min-height: 400px;
+
+  background:
+    radial-gradient(
+      circle,
+      var(--itp-border) 1px,
+      transparent 1px
+    ),
+    var(--itp-canvas);
+
+  background-size: 18px 18px;
+}
+
+.dm-convert-page .itp-image-card {
+  border-radius: 15px;
+
+  border-top: 2px solid var(--convert-blue);
+}
+
+.dm-convert-page .itp-page-number {
+  color: var(--dm-blue-ink);
+  background: var(--dm-blue);
+
+  border-radius: 7px;
+  padding: 4px 8px;
+}
+
+.dm-convert-page .itp-add-image-tile {
+  background: var(--dm-surface);
+
+  border: 1.5px dashed var(--convert-violet);
+  border-radius: 15px;
+}
+
+.dm-convert-page .itp-add-tile-icon {
+  background: var(--dm-lavender);
+  border-radius: 17px;
+}
+
+/* ==========================================
+   PDF SETTINGS
+   ========================================== */
+
+.dm-convert-page
+.itp-setting-group > :is(h3, label),
+
+.dm-convert-page .itp-live-preview-title {
+  text-align: center;
+
+  color: var(--dm-lavender-ink);
+  font-weight: 750;
+}
+
+.dm-convert-page .itp-setting-group,
+.dm-convert-page .itp-settings-body {
+  min-width: 0;
+}
+
+.dm-convert-page .itp-live-preview-title {
+  justify-content: center;
+  font-size: 13px;
+}
+
+.dm-convert-page :is(
+  .itp-setting-orientation,
+  .itp-margin-option,
+  .itp-select-wrapper select
+) {
+  border-radius: 12px;
+  background: var(--dm-surface-alt);
+}
+
+.dm-convert-page :is(
+  .itp-setting-orientation,
+  .itp-margin-option
+).is-selected {
+  color: var(--dm-lavender-ink);
+  background: var(--dm-lavender);
+
+  border-color: var(--convert-violet);
+
+  box-shadow:
+    inset 0 0 0 1px var(--convert-violet);
+}
+
+.dm-convert-page
+.is-selected .itp-setting-radio {
+  background: #6d28d9;
+  border-color: #6d28d9;
+}
+
+.dm-convert-page .itp-live-preview {
+  border-radius: 14px;
+}
+
+.dm-convert-page .itp-settings-summary {
+  justify-content: center;
+  text-align: center;
+
+  background: var(--dm-mint);
+  color: var(--dm-mint-ink);
+}
+
+/* ==========================================
+   PREMIUM GRADIENT ACTION BUTTONS
+   ========================================== */
+
+.dm-convert-page :is(
+  .dm-work-button,
+  .itp-add-button,
+  .itp-generate-button,
+  .itp-download-button
+) {
+  background: linear-gradient(
+    125deg,
+    #2563eb,
+    #6d28d9
+  );
+
+  color: #ffffff;
+
+  border: 1px solid transparent;
+  border-radius: 12px;
+
+  box-shadow:
+    0 6px 16px rgba(79, 70, 229, 0.22);
+}
+
+.dm-convert-page :is(
+  .dm-work-button,
+  .itp-add-button,
+  .itp-generate-button,
+  .itp-download-button
+):not(:disabled):hover {
+  background: linear-gradient(
+    125deg,
+    #1d4ed8,
+    #5b21b6
+  );
+}
+
+/* ==========================================
+   CONVERSION PROGRESS
+   ========================================== */
+
+.dm-convert-page :is(
+  .itp-progress-value,
+  .itp-progress-track > div
+) {
+  background: linear-gradient(
+    90deg,
+    #2563eb,
+    #8b5cf6,
+    #10b981
+  );
+}
+
+/* ==========================================
+   RESULTS AND PREVIEW
+   ========================================== */
+
+.dm-convert-page .itp-result-file {
+  border-radius: 14px;
+}
+
+.dm-convert-page .itp-result-file-icon {
+  color: var(--dm-rose-ink);
+  background: var(--dm-rose);
+}
+
+.dm-convert-page .itp-viewer-heading {
+  text-align: center;
+}
+
+.dm-convert-page .itp-viewer::backdrop {
+  background: rgba(9, 15, 30, 0.78);
+}
+
+/* ==========================================
+   HOVER ANIMATIONS
+   ========================================== */
+
+@media (hover: hover) and
+  (prefers-reduced-motion: no-preference) {
+
+  .dm-convert-page .itp-stat:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--dm-shadow-hover);
+  }
+}
+
+/* ==========================================
+   TABLET RESPONSIVE
+   ========================================== */
+
+@media (max-width: 900px) {
+  .dm-convert-page .itp-arrangement-panel {
+    min-height: 380px;
+  }
+
+  .dm-convert-page .itp-arrangement-scroll {
+    min-height: 270px;
+  }
+}
+
+/* ==========================================
+   MOBILE RESPONSIVE
+   ========================================== */
+
+@media (max-width: 600px) {
+  .dm-convert-page .itp-page {
+    gap: 12px;
+  }
+
+  .dm-convert-page .itp-empty-page {
+    min-height: 380px;
+  }
+
+  .dm-convert-page .itp-initial-upload {
+    padding: 14px;
+    border-radius: 17px;
+  }
+
+  .dm-convert-page
+  .itp-initial-upload .dm-dropzone {
+    min-height: 260px;
+    padding: 18px 10px;
+  }
+
+  .dm-convert-page .itp-stats {
+    gap: 7px;
+  }
+
+  .dm-convert-page .itp-stat {
+    min-height: 114px;
+
+    gap: 8px;
+
+    padding: 10px 4px;
+    border-radius: 12px;
+  }
+
+  .dm-convert-page .itp-stat-icon {
+    width: 35px;
+    height: 35px;
+  }
+
+  .dm-convert-page .itp-arrangement-header {
+    padding: 13px;
+  }
+
+  .dm-convert-page .itp-arrangement-scroll {
+    min-height: 250px;
+  }
+
+  .dm-convert-page :is(
+    .itp-setting-group,
+    .itp-merge-setting,
+    .itp-live-preview,
+    .itp-settings-summary
+  ) {
+    width: 100%;
+  }
+
+  .dm-convert-page .itp-result-heading {
+    grid-template-columns:
+      36px minmax(0, 1fr) 36px;
+  }
+
+  .dm-convert-page .itp-success-icon {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+/* ==========================================
+   REDUCED MOTION ACCESSIBILITY
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .dm-convert-page .dm-convert-heading h1 {
+    animation: none;
+  }
+}

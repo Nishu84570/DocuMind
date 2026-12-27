@@ -1,7 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 import {
   Link,
+  NavLink,
   Outlet,
   useLocation,
   useNavigate,
@@ -15,22 +20,63 @@ import {
   Mail,
   ShieldCheck,
   LogOut,
+  LayoutDashboard,
+  Sparkles,
+  MessageCircle,
+  Images,
+  LibraryBig,
 } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
 
 import "../styles/layout.css";
+import "../styles/dashboard.css";
+
+const navigation = [
+  {
+    to: "/dashboard",
+    label: "Overview",
+    icon: LayoutDashboard,
+  },
+  {
+    to: "/analyze",
+    label: "AI Studio",
+    icon: Sparkles,
+  },
+  {
+    to: "/ai-support",
+    label: "AI Support",
+    icon: MessageCircle,
+  },
+  {
+    to: "/convert",
+    label: "Convert",
+    icon: Images,
+  },
+  {
+    to: "/history",
+    label: "Library",
+    icon: LibraryBig,
+  },
+];
 
 function getInitials(name) {
+
   return String(name || "User")
+
     .trim()
+
     .split(/\s+/)
+
     .slice(0, 2)
+
     .map((word) => word.charAt(0).toUpperCase())
+
     .join("");
 }
 
 export default function Layout() {
+
   const { user, logout } = useAuth();
 
   const navigate = useNavigate();
@@ -38,31 +84,45 @@ export default function Layout() {
 
   const profileRef = useRef(null);
 
-  const [profileOpen, setProfileOpen] = useState(false);
+  const [profileOpen, setProfileOpen] =
+    useState(false);
 
-  const [theme, setTheme] = useState(() => {
-    return localStorage.getItem("documind_theme") === "dark"
+  const [theme, setTheme] = useState(() =>
+
+    localStorage.getItem("documind_theme") === "dark"
+
       ? "dark"
-      : "light";
-  });
+
+      : "light"
+  );
 
   const fullName =
     user?.fullName || user?.name || "User";
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
 
-    document.documentElement.style.colorScheme = theme;
+    document.documentElement.dataset.theme =
+      theme;
 
-    localStorage.setItem("documind_theme", theme);
+    document.documentElement.style.colorScheme =
+      theme;
+
+    localStorage.setItem(
+      "documind_theme",
+      theme
+    );
+
   }, [theme]);
 
-  useEffect(() => {
-    setProfileOpen(false);
-  }, [location.pathname]);
+  useEffect(
+    () => setProfileOpen(false),
+    [location.pathname]
+  );
 
   useEffect(() => {
+
     function handleOutside(event) {
+
       if (
         profileRef.current &&
         !profileRef.current.contains(event.target)
@@ -72,27 +132,39 @@ export default function Layout() {
     }
 
     function handleEscape(event) {
+
       if (event.key === "Escape") {
         setProfileOpen(false);
       }
     }
 
-    document.addEventListener("pointerdown", handleOutside);
-    document.addEventListener("keydown", handleEscape);
+    document.addEventListener(
+      "pointerdown",
+      handleOutside
+    );
+
+    document.addEventListener(
+      "keydown",
+      handleEscape
+    );
 
     return () => {
-      document.removeEventListener("pointerdown", handleOutside);
-      document.removeEventListener("keydown", handleEscape);
+
+      document.removeEventListener(
+        "pointerdown",
+        handleOutside
+      );
+
+      document.removeEventListener(
+        "keydown",
+        handleEscape
+      );
     };
+
   }, []);
 
-  function toggleTheme() {
-    setTheme((previous) =>
-      previous === "dark" ? "light" : "dark"
-    );
-  }
-
   async function handleLogout() {
+
     await logout();
 
     navigate("/login", { replace: true });
@@ -103,23 +175,66 @@ export default function Layout() {
 
       <header className="dm-header">
 
-        <div className="dm-navbar">
+        <div className="dm-navbar dm-navbar-premium">
 
-          {/* BRAND — RETURN TO OVERVIEW */}
+          {/* BRAND */}
 
           <Link
             to="/dashboard"
             className="dm-brand"
             aria-label="DocuMind overview"
           >
+
             <div className="dm-brand-icon">
-              <BrainCircuit size={27} strokeWidth={1.8} />
+
+              <BrainCircuit
+                size={27}
+                strokeWidth={1.8}
+              />
+
             </div>
 
             <span className="dm-brand-name">
               documind<span>.</span>
             </span>
+
           </Link>
+
+          {/* NAVIGATION */}
+
+          <nav
+            className="dm-work-nav"
+            aria-label="Workspace navigation"
+          >
+
+            {navigation.map(
+              ({ to, label, icon: Icon }) => (
+
+                <NavLink
+                  key={to}
+                  to={to}
+                  end
+
+                  className={({ isActive }) =>
+                    `dm-work-nav-link ${
+                      isActive ? "active" : ""
+                    }`
+                  }
+                >
+
+                  <Icon
+                    size={17}
+                    strokeWidth={1.8}
+                  />
+
+                  <span>{label}</span>
+
+                </NavLink>
+
+              )
+            )}
+
+          </nav>
 
           {/* HEADER ACTIONS */}
 
@@ -128,55 +243,80 @@ export default function Layout() {
             <button
               type="button"
               className="dm-theme-button"
-              onClick={toggleTheme}
+
+              onClick={() =>
+                setTheme((previous) =>
+
+                  previous === "dark"
+
+                    ? "light"
+
+                    : "dark"
+                )
+              }
+
               aria-label={
                 theme === "dark"
+
                   ? "Switch to light mode"
+
                   : "Switch to dark mode"
               }
+
               title={
                 theme === "dark"
+
                   ? "Light mode"
+
                   : "Dark mode"
               }
             >
-              {theme === "dark" ? (
-                <Sun size={22} />
-              ) : (
-                <Moon size={22} />
-              )}
+
+              {theme === "dark"
+
+                ? <Sun size={21} />
+
+                : <Moon size={21} />}
+
             </button>
 
             <span className="dm-header-divider" />
 
-            {/* PROFILE */}
+            {/* ACCOUNT DROPDOWN */}
 
             <div
               className="dm-profile-wrapper"
               ref={profileRef}
             >
+
               <button
                 type="button"
                 className="dm-profile-button"
+
                 onClick={() =>
-                  setProfileOpen((previous) => !previous)
+                  setProfileOpen((open) => !open)
                 }
+
                 aria-expanded={profileOpen}
                 aria-label="Account options"
               >
+
                 <div className="dm-avatar">
                   {getInitials(fullName)}
                 </div>
 
                 <ChevronDown
                   size={17}
+
                   className={`dm-chevron ${
                     profileOpen ? "rotated" : ""
                   }`}
                 />
+
               </button>
 
               {profileOpen && (
+
                 <div className="dm-dropdown dm-profile-dropdown">
 
                   <div className="dm-profile-info">
@@ -186,38 +326,48 @@ export default function Layout() {
                     </div>
 
                     <div>
+
                       <strong>{fullName}</strong>
 
                       <span>DocuMind account</span>
+
                     </div>
 
                   </div>
 
                   <div className="dm-profile-email">
+
                     <Mail size={17} />
 
                     <span>
                       {user?.email || "Email unavailable"}
                     </span>
+
                   </div>
 
                   <div className="dm-profile-role">
+
                     <ShieldCheck size={17} />
 
                     <span>{user?.role || "USER"}</span>
+
                   </div>
 
                   <button
                     type="button"
                     className="dm-logout-button"
+
                     onClick={handleLogout}
                   >
+
                     <LogOut size={18} />
 
                     Sign out
+
                   </button>
 
                 </div>
+
               )}
 
             </div>
@@ -233,11 +383,15 @@ export default function Layout() {
       </main>
 
       <footer className="dm-footer">
+
         <span>
           © {new Date().getFullYear()} DocuMind
         </span>
 
-        <span>Intelligent document workspace</span>
+        <span>
+          Intelligent document workspace
+        </span>
+
       </footer>
 
     </div>

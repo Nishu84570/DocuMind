@@ -1,13 +1,15 @@
 
 import { createSHA256 } from "hash-wasm";
 import api, { getToken } from "./api";
+import { PDF_UPLOAD_LIMIT_BYTES, PDF_UPLOAD_LIMIT_LABEL } from "./pdfLimits";
 
 /* ==========================================
    DOCUMIND — CHUNKED UPLOAD CONFIGURATION
 ========================================== */
 
 export const UPLOAD_CONFIG = Object.freeze({
-  MAX_FILE_SIZE: 1024 * 1024 * 1024,
+  MAX_FILE_SIZE: PDF_UPLOAD_LIMIT_BYTES,
+  MAX_FILE_SIZE_LABEL: PDF_UPLOAD_LIMIT_LABEL,
   CHUNK_SIZE: 8 * 1024 * 1024,
   HASH_BUFFER_SIZE: 2 * 1024 * 1024,
 
@@ -91,7 +93,7 @@ export async function validateUploadFile(file) {
 
   if (file.size > UPLOAD_CONFIG.MAX_FILE_SIZE) {
     throw new Error(
-      "PDF size must not exceed 1 GB."
+      `PDF size must not exceed ${PDF_UPLOAD_LIMIT_LABEL}.`
     );
   }
 

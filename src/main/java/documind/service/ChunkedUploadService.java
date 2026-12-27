@@ -1,6 +1,8 @@
 
 package documind.service;
 
+import documind.config.PdfUploadLimits;
+
 import documind.dto.UploadInitRequest;
 import documind.dto.UploadInitResponse;
 import documind.dto.UploadStatusResponse;
@@ -54,8 +56,7 @@ public class ChunkedUploadService {
 
     private static final long MIB = 1024L * 1024L;
 
-    private static final long MAX_FILE_SIZE =
-            1024L * MIB;
+    private static final long MAX_FILE_SIZE = PdfUploadLimits.MAX_BYTES;
 
     private static final int CHUNK_SIZE =
             8 * 1024 * 1024;

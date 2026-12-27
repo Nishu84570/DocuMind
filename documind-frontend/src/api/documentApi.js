@@ -1,4 +1,5 @@
 import api, { getToken } from "./api";
+import { PDF_UPLOAD_LIMIT_BYTES } from "./pdfLimits";
 
 /* ==========================================
    DOCUMIND — DOCUMENT RAG API
@@ -7,7 +8,7 @@ import api, { getToken } from "./api";
 export const DOCUMENT_CONFIG = Object.freeze({
   ENDPOINT: "/pdf/documents",
 
-  MAX_FILE_SIZE: 1024 * 1024 * 1024,
+  MAX_FILE_SIZE: PDF_UPLOAD_LIMIT_BYTES,
 
   MAX_QUESTION_LENGTH: 4000,
 

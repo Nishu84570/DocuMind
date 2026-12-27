@@ -36,6 +36,7 @@ import toast from "react-hot-toast";
 import { useAuth } from "../context/AuthContext";
 
 import "../styles/auth.css";
+import "../styles/auth-premium.css";
 
 /* ==========================================
    INITIAL FORM
@@ -548,26 +549,45 @@ export default function AuthPage({ register = false }) {
       <main className="au-workspace">
         {/* LEFT FEATURE TILES */}
 
-        <aside
-          className="au-side au-side-left"
-          aria-label="Document tools"
-        >
-          <FeatureTile
-            icon={Sparkles}
-            title="AI Analysis"
-            description="Extract insights from complex documents."
-            tone="blue"
-            className="au-feature-analysis"
-          />
+        <aside className="au-showcase" aria-label="DocuMind features">
+    <div className="au-showcase-content">
 
-          <FeatureTile
-            icon={Layers3}
-            title="PDF Tools"
-            description="Create and convert documents."
-            tone="sand"
-            className="au-feature-convert"
-          />
-        </aside>
+        <div className="au-showcase-heading">
+            <h2>Intelligence for your documents.</h2>
+        </div>
+
+        <div className="au-showcase-grid">
+            <FeatureTile
+                icon={Sparkles}
+                title="AI Studio"
+                description="Find answers and insights in your PDFs."
+                tone="blue"
+            />
+
+            <FeatureTile
+                icon={BrainCircuit}
+                title="AI Chat"
+                description="Conversations with document memory."
+                tone="purple"
+            />
+
+            <FeatureTile
+                icon={Layers3}
+                title="Image to PDF"
+                description="Turn your images into PDF documents."
+                tone="sand"
+            />
+
+            <FeatureTile
+                icon={LibraryBig}
+                title="Document Library"
+                description="Organize your saved documents."
+                tone="mint"
+            />
+        </div>
+
+    </div>
+</aside>
 
         {/* CENTER AUTHENTICATION CARD */}
 
@@ -602,7 +622,7 @@ export default function AuthPage({ register = false }) {
 
               <h1 id="au-title">
                 {isRegister
-                  ? "Create your space"
+                  ? "Create your account"
                   : "Welcome back"}
                 <span>.</span>
               </h1>
@@ -920,26 +940,7 @@ export default function AuthPage({ register = false }) {
 
         {/* RIGHT FEATURE TILES */}
 
-        <aside
-          className="au-side au-side-right"
-          aria-label="Learning and organization tools"
-        >
-          <FeatureTile
-            icon={BrainCircuit}
-            title="Quiz Studio"
-            description="Turn documents into interactive quizzes."
-            tone="purple"
-            className="au-feature-quiz"
-          />
-
-          <FeatureTile
-            icon={LibraryBig}
-            title="Your Library"
-            description="Organize your document activity."
-            tone="mint"
-            className="au-feature-library"
-          />
-        </aside>
+        
       </main>
 
       {/* FOOTER */}

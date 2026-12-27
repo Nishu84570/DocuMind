@@ -1,4 +1,3 @@
-
 import {
   BrowserRouter,
   Routes,
@@ -25,13 +24,10 @@ import Layout from "./components/Layout";
 
 import AuthPage from "./pages/AuthPage";
 import Dashboard from "./pages/Dashboard";
-import DocumentTool from "./pages/DocumentTool";
-import ImageToPdf from "./pages/ImageToPdf";
-import History from "./pages/History";
-
-/* ==========================================
-   APPLICATION LOADING SCREEN
-   ========================================== */
+import AiStudioPage from "./pages/AiStudioPage";
+import ConvertPage from "./pages/ConvertPage";
+import LibraryPage from "./pages/LibraryPage";
+import AiSupportPage from "./pages/AiSupportPage";
 
 function AppLoading() {
   return (
@@ -41,8 +37,12 @@ function AppLoading() {
       aria-live="polite"
     >
       <div className="dm-system-card">
+
         <div className="dm-loading-logo">
-          <ScanText size={34} strokeWidth={1.6} />
+          <ScanText
+            size={34}
+            strokeWidth={1.6}
+          />
         </div>
 
         <h1>
@@ -54,16 +54,14 @@ function AppLoading() {
         <div className="dm-loading-track">
           <span />
         </div>
+
       </div>
     </div>
   );
 }
 
-/* ==========================================
-   CONNECTION ERROR SCREEN
-   ========================================== */
-
 function ConnectionError() {
+
   const {
     sessionError,
     restoreSession,
@@ -72,10 +70,12 @@ function ConnectionError() {
 
   return (
     <div className="dm-system-screen">
+
       <div
         className="dm-system-card"
         role="alert"
       >
+
         <div className="dm-error-logo">
           <WifiOff size={32} />
         </div>
@@ -88,6 +88,7 @@ function ConnectionError() {
         </p>
 
         <div className="dm-system-actions">
+
           <button
             type="button"
             className="dm-primary-button"
@@ -105,30 +106,25 @@ function ConnectionError() {
             <LogOut size={17} />
             Sign out
           </button>
+
         </div>
+
       </div>
+
     </div>
   );
 }
 
-/* ==========================================
-   PROTECTED ROUTE
-   ========================================== */
-
 function ProtectedRoute() {
+
   const {
     isAuthenticated,
     loading,
     sessionError,
   } = useAuth();
 
-  if (loading) {
-    return <AppLoading />;
-  }
-
-  if (sessionError) {
-    return <ConnectionError />;
-  }
+  if (loading) return <AppLoading />;
+  if (sessionError) return <ConnectionError />;
 
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
@@ -137,24 +133,16 @@ function ProtectedRoute() {
   return <Outlet />;
 }
 
-/* ==========================================
-   PUBLIC ROUTE
-   ========================================== */
-
 function PublicRoute() {
+
   const {
     isAuthenticated,
     loading,
     sessionError,
   } = useAuth();
 
-  if (loading) {
-    return <AppLoading />;
-  }
-
-  if (sessionError) {
-    return <ConnectionError />;
-  }
+  if (loading) return <AppLoading />;
+  if (sessionError) return <ConnectionError />;
 
   if (isAuthenticated) {
     return <Navigate to="/dashboard" replace />;
@@ -163,13 +151,14 @@ function PublicRoute() {
   return <Outlet />;
 }
 
-/* ==========================================
-   APPLICATION ROUTES
-   ========================================== */
+// ==========================================
+// APPLICATION ROUTES
+// ==========================================
 
 function AppRoutes() {
   return (
     <Routes>
+
       <Route
         path="/"
         element={
@@ -177,9 +166,8 @@ function AppRoutes() {
         }
       />
 
-      {/* PUBLIC AUTHENTICATION */}
-
       <Route element={<PublicRoute />}>
+
         <Route
           path="/login"
           element={<AuthPage />}
@@ -189,11 +177,11 @@ function AppRoutes() {
           path="/register"
           element={<AuthPage register />}
         />
+
       </Route>
 
-      {/* AUTHENTICATED WORKSPACE */}
-
       <Route element={<ProtectedRoute />}>
+
         <Route element={<Layout />}>
 
           <Route
@@ -202,26 +190,33 @@ function AppRoutes() {
           />
 
           <Route
-            path="/analyze"
+            path="/ai-support"
+            element={<AiSupportPage />}
+          />
+
+          <Route
+            path="/learning"
             element={
-              <DocumentTool
-                key="analyze"
-                mode="analyze"
-              />
+              <Navigate to="/ai-support" replace />
             }
           />
 
           <Route
+            path="/analyze"
+            element={<AiStudioPage />}
+          />
+
+          <Route
             path="/convert"
-            element={<ImageToPdf />}
+            element={<ConvertPage />}
           />
 
           <Route
             path="/history"
-            element={<History />}
+            element={<LibraryPage />}
           />
 
-          {/* COMPATIBILITY ROUTES */}
+          {/* BACKWARD COMPATIBILITY */}
 
           <Route
             path="/workspace"
@@ -273,9 +268,8 @@ function AppRoutes() {
           />
 
         </Route>
-      </Route>
 
-      {/* UNKNOWN ROUTE */}
+      </Route>
 
       <Route
         path="*"
@@ -283,25 +277,27 @@ function AppRoutes() {
           <Navigate to="/dashboard" replace />
         }
       />
+
     </Routes>
   );
 }
 
-/* ==========================================
-   TOAST NOTIFICATIONS
-   ========================================== */
-
 const toastOptions = {
+
   duration: 4000,
 
   style: {
     background: "var(--dm-surface)",
     color: "var(--dm-text)",
+
     border: "1px solid var(--dm-border)",
     borderRadius: "14px",
+
     padding: "14px 18px",
+
     fontSize: "13px",
     fontWeight: 500,
+
     boxShadow: "var(--dm-shadow)",
     maxWidth: "420px",
   },
@@ -332,13 +328,10 @@ const toastOptions = {
   },
 };
 
-/* ==========================================
-   MAIN APPLICATION
-   ========================================== */
-
 export default function App() {
   return (
     <BrowserRouter>
+
       <AuthProvider>
 
         <AppRoutes />
@@ -350,6 +343,7 @@ export default function App() {
         />
 
       </AuthProvider>
+
     </BrowserRouter>
   );
 }

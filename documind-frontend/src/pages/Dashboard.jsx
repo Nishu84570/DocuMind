@@ -1,21 +1,20 @@
-
-import { useEffect, useState } from "react";
+import {
+  useEffect,
+  useState,
+} from "react";
 
 import { Link } from "react-router-dom";
 
 import {
-  Sparkles,
+  AlertCircle,
+  ArrowRight,
+  ArrowUpRight,
+  MessageCircle,
   Images,
   LibraryBig,
-  ArrowUpRight,
-  AlertCircle,
   RefreshCw,
+  Sparkles,
 } from "lucide-react";
-
-import {
-  motion,
-  useReducedMotion,
-} from "framer-motion";
 
 import { pdfApi } from "../api/api";
 
@@ -23,72 +22,83 @@ import StatsPanel from "../components/StatsPanel";
 
 import "../styles/dashboard.css";
 
-/* ==========================================
-   AVAILABLE DOCUMENT TOOLS
-   ========================================== */
-
 const tools = [
+
   {
     title: "AI Studio",
+
     description:
-      "Chat with PDFs, generate summaries, notes, quizzes and intelligent insights.",
+      "Explore your PDFs with AI chat, summaries and source-grounded insights.",
+
     icon: Sparkles,
     path: "/analyze",
     color: "blue",
     action: "Open AI Studio",
   },
+
+  {
+    title: "AI Support",
+
+    description:
+      "Chat with AI, revisit your PDFs, and learn with personalized practice.",
+
+    icon: MessageCircle,
+    path: "/ai-support",
+    color: "lavender",
+    action: "Open AI Support",
+  },
+
   {
     title: "Image to PDF",
+
     description:
-      "Arrange images and convert them into a single PDF.",
+      "Arrange your images and turn them into one organized PDF document.",
+
     icon: Images,
     path: "/convert",
     color: "amber",
     action: "Convert images",
   },
+
   {
-    title: "Library",
+    title: "Document Library",
+
     description:
-      "Explore saved documents and detailed usage analytics.",
+      "Find saved conversions and analyses, and review your document activity.",
+
     icon: LibraryBig,
     path: "/history",
     color: "mint",
-    action: "Open library",
+    action: "View library",
   },
 ];
 
-/* ==========================================
-   DASHBOARD
-   ========================================== */
-
 export default function Dashboard() {
+
   const [records, setRecords] = useState([]);
-
   const [loading, setLoading] = useState(true);
-
   const [error, setError] = useState("");
 
-  const [refreshKey, setRefreshKey] = useState(0);
-
-  const reduceMotion = useReducedMotion();
-
-  /* ========================================
-     LOAD DOCUMENT HISTORY
-     ======================================== */
+  const [refreshKey, setRefreshKey] =
+    useState(0);
 
   useEffect(() => {
+
     let active = true;
 
+    setLoading(true);
+    setError("");
+
     async function loadHistory() {
-      setLoading(true);
-      setError("");
 
       try {
+
         const response = await pdfApi.history();
 
         const data = response?.data ?? response;
 
         if (!Array.isArray(data)) {
+
           throw new Error(
             "Invalid document history response."
           );
@@ -101,8 +111,10 @@ export default function Dashboard() {
       } catch (err) {
 
         if (active) {
+
           setError(
-            err.message || "Unable to load statistics."
+            err.message ||
+              "Unable to load document history."
           );
         }
 
@@ -122,172 +134,152 @@ export default function Dashboard() {
 
   }, [refreshKey]);
 
-  /* ========================================
-     DASHBOARD UI
-     ======================================== */
-
   return (
     <div className="dm-dashboard">
 
-      {/* ERROR STATE */}
-
       {error && (
-        <div className="dm-inline-error" role="alert">
 
-          <AlertCircle size={20} />
+        <div
+          className="dm-inline-error"
+          role="alert"
+        >
+
+          <AlertCircle size={19} />
 
           <span>{error}</span>
 
           <button
             type="button"
+            className="dm-dashboard-refresh"
+
             onClick={() =>
-              setRefreshKey((previous) => previous + 1)
+              setRefreshKey((key) => key + 1)
             }
           >
+
             <RefreshCw size={15} />
 
             Retry
+
           </button>
 
         </div>
+
       )}
 
-      {/* REAL BACKEND STATISTICS */}
+      {/* DASHBOARD KPIS */}
 
-      <StatsPanel
-        records={records}
-        loading={loading}
-        error={Boolean(error)}
-      />
+      <section className="dm-stat-section">
 
-      {/* DOCUMENT TOOLKIT */}
+        <div className="dm-dashboard-heading dm-dashboard-main-heading">
 
-      <section className="dm-tool-section">
+          <div className="dm-dashboard-title-group">
 
-        <div className="dm-section-heading">
+            <h1 className="dm-dashboard-title">
+              Dashboard
+            </h1>
 
-          <div>
-
-            <h2>Your toolkit</h2>
-
-            <p>
-              Choose a workspace to get started.
+            <p className="dm-dashboard-subtitle">
+              Your saved document operations
             </p>
 
           </div>
 
+          <button
+            type="button"
+            className="dm-dashboard-refresh"
+            disabled={loading}
+
+            onClick={() =>
+              setRefreshKey((key) => key + 1)
+            }
+          >
+
+            <RefreshCw
+              size={15}
+
+              className={
+                loading ? "dm-dashboard-spin" : ""
+              }
+            />
+
+            Refresh
+
+          </button>
+
         </div>
 
-        <div
-          className="dm-tools-grid"
-          style={{
-            gridTemplateColumns:
-              "repeat(auto-fit, minmax(min(100%, 260px), 1fr))",
-          }}
-        >
+        <StatsPanel
+          records={records}
+          loading={loading}
+          error={Boolean(error)}
+        />
+
+      </section>
+
+      {/* PREMIUM TOOLKIT */}
+
+      <section className="dm-tool-section">
+
+        <div className="dm-dashboard-heading dm-toolkit-heading">
+
+          <h2 className="dm-dashboard-title dm-toolkit-title">
+            Your toolkit
+          </h2>
+
+        </div>
+
+        <div className="dm-tools-grid">
 
           {tools.map(
-            (
-              {
-                title,
-                description,
-                icon: Icon,
-                path,
-                color,
-                action,
-              },
-              index
-            ) => (
+            ({
+              title,
+              description,
+              icon: Icon,
+              path,
+              color,
+              action,
+            }) => (
 
-              <motion.div
+              <Link
+                to={path}
                 key={path}
-                initial={
-                  reduceMotion
-                    ? false
-                    : { opacity: 0, y: 12 }
-                }
-                animate={{
-                  opacity: 1,
-                  y: 0,
-                }}
-                transition={{
-                  delay: reduceMotion
-                    ? 0
-                    : index * 0.07,
-                }}
-                whileHover={
-                  reduceMotion
-                    ? undefined
-                    : { y: -4 }
-                }
+
+                className={`dm-tool-card tone-${color}`}
               >
 
-                <Link
-                  to={path}
-                  className={`dm-tool-card tone-${color}`}
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    textAlign: "center",
-                    height: "100%",
-                    minHeight: "245px",
-                    background: "var(--tone-bg)",
-                    borderColor:
-                      "color-mix(in srgb, var(--tone-ink) 20%, transparent)",
-                  }}
-                >
+                <div className="dm-tool-top">
 
-                  <div
-                    className="dm-tool-top"
-                    style={{
-                      justifyContent: "center",
-                      width: "100%",
-                    }}
-                  >
+                  <div className="dm-tool-icon">
 
-                    <div
-                      className="dm-tool-icon"
-                      style={{
-                        background: "var(--dm-surface)",
-                        color: "var(--tone-ink)",
-                      }}
-                    >
-
-                      <Icon
-                        size={30}
-                        strokeWidth={1.7}
-                      />
-
-                    </div>
+                    <Icon
+                      size={26}
+                      strokeWidth={1.8}
+                    />
 
                   </div>
 
-                  <h3>{title}</h3>
+                  <ArrowUpRight
+                    className="dm-tool-arrow"
+                    size={20}
+                  />
 
-                  <p>{description}</p>
+                </div>
 
-                  <div
-                    className="dm-tool-bottom"
-                    style={{
-                      justifyContent: "center",
-                      color: "var(--tone-ink)",
-                      width: "100%",
-                      gap: "9px",
-                      marginTop: "auto",
-                    }}
-                  >
+                <h3>{title}</h3>
 
-                    <span>{action}</span>
+                <p>{description}</p>
 
-                    <ArrowUpRight size={18} />
+                <div className="dm-tool-bottom">
 
-                  </div>
+                  {action}
 
-                </Link>
+                  <ArrowRight size={16} />
 
-              </motion.div>
+                </div>
+
+              </Link>
+
             )
           )}
 
