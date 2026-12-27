@@ -1,3 +1,4 @@
+import SavedPdfPicker from "../components/SavedPdfPicker";
 import { useEffect, useRef, useState } from "react";
 
 import {
@@ -1321,6 +1322,7 @@ function DocumentWorkspace({ owner }) {
 
             <div className="rag-upload-card">
 
+              <SavedPdfPicker onOpen={openWorkspace} />
               <FileUploader
                 files={files}
                 setFiles={handleFiles}

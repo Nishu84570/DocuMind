@@ -1158,3 +1158,169 @@
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+
+
+/* ===== RESPONSIVE AI WORKSPACE V2 ===== */
+
+.asp-page {
+    container-name: documind-chat;
+    container-type: inline-size;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.asp-page .asp-workspace {
+    --workspace-height: max(420px, calc(100dvh - 190px));
+    grid-template-columns:
+        clamp(180px, 19%, 245px)
+        minmax(0, 1fr)
+        clamp(180px, 19%, 245px);
+    grid-template-areas: "history chat memory";
+    gap: 12px;
+    min-width: 0;
+}
+
+.asp-page .asp-workspace > .asp-panel {
+    height: var(--workspace-height);
+    min-width: 0;
+    min-height: 0;
+    max-height: none;
+}
+
+.asp-page .asp-chat {
+    display: flex;
+    flex-direction: column;
+}
+
+.asp-page .asp-chat-scroll {
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.asp-page :is(.asp-answer, .asp-markdown, .asp-turn,
+              .asp-message, .asp-user-bubble, .asp-composer) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.asp-page .asp-markdown pre {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.asp-page .asp-markdown table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.asp-page .asp-documents {
+    overflow-y: auto;
+    max-height: none;
+}
+
+.asp-page .asp-history-list {
+    max-height: none;
+}
+
+.asp-page .asp-composer {
+    flex-shrink: 0;
+}
+
+.asp-page .asp-compact-nav {
+    display: none;
+}
+
+@container documind-chat (max-width: 1020px) {
+    .asp-page .asp-workspace {
+        --workspace-height: max(370px, calc(100dvh - 225px));
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "navigation" "chat";
+        gap: 10px;
+        position: relative;
+    }
+
+    .asp-page .asp-compact-nav {
+        grid-area: navigation;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 5px;
+        padding: 5px;
+        border: 1px solid var(--dm-border);
+        border-radius: 13px;
+        background: var(--dm-surface);
+    }
+
+    .asp-page .asp-compact-nav button {
+        min-width: 0;
+        min-height: 44px;
+        border: 1px solid transparent;
+        border-radius: 9px;
+        background: transparent;
+        color: var(--dm-muted);
+        font-weight: 750;
+        cursor: pointer;
+    }
+
+    .asp-page .asp-compact-nav button[aria-pressed="true"] {
+        background: var(--dm-lavender);
+        border-color: var(--asp-violet);
+        color: var(--dm-lavender-ink);
+    }
+
+    .asp-page .asp-workspace > .asp-panel {
+        display: none;
+        grid-area: chat;
+        height: var(--workspace-height);
+    }
+
+    .asp-page .asp-workspace[data-compact-panel="chat"] > .asp-chat,
+    .asp-page .asp-workspace[data-compact-panel="history"] > .asp-history,
+    .asp-page .asp-workspace[data-compact-panel="memory"] > .asp-memory {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .asp-page .asp-workspace :is(.asp-panel-header, .asp-chat-header) {
+        height: 60px;
+        min-height: 60px;
+    }
+
+    .asp-page .asp-composer {
+        margin: 6px 10px 0;
+    }
+
+    .asp-page .asp-input-row textarea {
+        font-size: 16px;
+    }
+
+    .asp-page .asp-input-row .asp-send {
+        width: 44px;
+        height: 44px;
+    }
+}
+
+@container documind-chat (max-width: 520px) {
+    .asp-page .asp-suggestions {
+        grid-template-columns: minmax(0, 1fr);
+        width: 100%;
+        gap: 7px;
+    }
+
+    .asp-page .asp-welcome {
+        padding: 14px 8px;
+        gap: 9px;
+    }
+
+    .asp-page .asp-chat-scroll {
+        padding: 10px;
+    }
+
+    .asp-page .asp-chat-note {
+        font-size: 10px;
+        text-align: center;
+    }
+}

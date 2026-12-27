@@ -300,6 +300,8 @@ function Message({ turn }) {
 // ==========================================
 
 function SupportWorkspace({ email }) {
+  const [compactPanel, setCompactPanel] = useState('chat');
+
 
   const [tab, setTab] = useState("chat");
   const [practiceOpened, setPracticeOpened] =
@@ -1020,7 +1022,30 @@ return (
 
       
 
-        <div className="asp-workspace">
+        <div
+  className="asp-workspace"
+  data-compact-panel={compactPanel}
+  onClick={(event) => {
+    const target = event.target.closest?.(
+      ".asp-history-open, .asp-new-chat, .asp-document-select, .asp-auto"
+    );
+    if (target && !target.disabled) setCompactPanel("chat");
+  }}
+>
+  <nav className="asp-compact-nav" aria-label="AI workspace navigation">
+    <button type="button" aria-pressed={compactPanel === "history"}
+      onClick={() => setCompactPanel("history")}>
+      History
+    </button>
+    <button type="button" aria-pressed={compactPanel === "chat"}
+      onClick={() => setCompactPanel("chat")}>
+      AI Chat
+    </button>
+    <button type="button" aria-pressed={compactPanel === "memory"}
+      onClick={() => setCompactPanel("memory")}>
+      PDFs
+    </button>
+  </nav>
 <section className="asp-panel asp-history">
   <div className="asp-panel-header">
     <MessageCircle size={22} />

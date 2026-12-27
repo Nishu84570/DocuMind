@@ -25,12 +25,15 @@ import {
   MessageCircle,
   Images,
   LibraryBig,
+  Menu,
+  X,
 } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
 
 import "../styles/layout.css";
 import "../styles/dashboard.css";
+import "../styles/navbar-premium.css";
 
 const navigation = [
   {
@@ -83,6 +86,10 @@ export default function Layout() {
   const location = useLocation();
 
   const profileRef = useRef(null);
+  const headerRef = useRef(null);
+  const navRef = useRef(null);
+  const menuButtonRef = useRef(null);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const [profileOpen, setProfileOpen] =
     useState(false);
@@ -115,13 +122,17 @@ export default function Layout() {
   }, [theme]);
 
   useEffect(
-    () => setProfileOpen(false),
+    () => { setProfileOpen(false); setMobileNavOpen(false); },
     [location.pathname]
   );
 
   useEffect(() => {
 
     function handleOutside(event) {
+
+      if (headerRef.current && !headerRef.current.contains(event.target)) {
+        setMobileNavOpen(false);
+      }
 
       if (
         profileRef.current &&
@@ -134,6 +145,11 @@ export default function Layout() {
     function handleEscape(event) {
 
       if (event.key === "Escape") {
+        if (navRef.current?.contains(document.activeElement)
+            && menuButtonRef.current?.offsetParent) {
+          menuButtonRef.current.focus();
+        }
+        setMobileNavOpen(false);
         setProfileOpen(false);
       }
     }
@@ -173,7 +189,7 @@ export default function Layout() {
   return (
     <div className="dm-shell">
 
-      <header className="dm-header">
+      <header className="dm-header" ref={headerRef}>
 
         <div className="dm-navbar dm-navbar-premium">
 
@@ -203,7 +219,9 @@ export default function Layout() {
           {/* NAVIGATION */}
 
           <nav
-            className="dm-work-nav"
+            className={`dm-work-nav ${mobileNavOpen ? "dm-nav-open" : ""}`}
+            id="dm-workspace-nav"
+            ref={navRef}
             aria-label="Workspace navigation"
           >
 
@@ -212,7 +230,7 @@ export default function Layout() {
 
                 <NavLink
                   key={to}
-                  to={to}
+                  to={to} onClick={() => setMobileNavOpen(false)}
                   end
 
                   className={({ isActive }) =>
@@ -239,6 +257,20 @@ export default function Layout() {
           {/* HEADER ACTIONS */}
 
           <div className="dm-header-actions">
+            <button
+              type="button"
+              className="dm-menu-button"
+              ref={menuButtonRef}
+              aria-label={mobileNavOpen ? "Close navigation" : "Open navigation"}
+              aria-expanded={mobileNavOpen}
+              aria-controls="dm-workspace-nav"
+              onClick={() => {
+                setMobileNavOpen(open => !open);
+                setProfileOpen(false);
+              }}
+            >
+              {mobileNavOpen ? <X size={22} /> : <Menu size={22} />}
+            </button>
 
             <button
               type="button"
@@ -294,7 +326,7 @@ export default function Layout() {
                 className="dm-profile-button"
 
                 onClick={() =>
-                  setProfileOpen((open) => !open)
+                  { setMobileNavOpen(false); setProfileOpen((open) => !open); }
                 }
 
                 aria-expanded={profileOpen}
