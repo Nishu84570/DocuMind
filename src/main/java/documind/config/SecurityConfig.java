@@ -221,11 +221,18 @@ public class SecurityConfig {
         CorsConfiguration config = new CorsConfiguration();
 
         config.setAllowedOrigins(List.of(
-
                 "http://localhost:5173",
-
                 "http://127.0.0.1:5173"
         ));
+
+        // Allow only the Railway-generated deployment origin.
+        String railwayDomain = System.getenv("RAILWAY_PUBLIC_DOMAIN");
+
+        if (railwayDomain != null
+                && railwayDomain.matches("[a-zA-Z0-9-]+\\.up\\.railway\\.app")) {
+
+            config.addAllowedOrigin("https://" + railwayDomain);
+        }
 
         config.setAllowedMethods(List.of(
 
