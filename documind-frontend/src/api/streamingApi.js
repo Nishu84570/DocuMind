@@ -1,3 +1,4 @@
+import { getFreshToken } from "./api";
 import { getToken, clearSession } from "./api";
 
 /* ==========================================
@@ -19,8 +20,8 @@ const MAX_ANSWER_LENGTH = 2 * 1024 * 1024;
    AUTHENTICATION
 ========================================== */
 
-function createHeaders(json = false) {
-  const token = getToken();
+async function createHeaders(json = false) {
+  const token = await getFreshToken();
 
   if (!token) {
     throw new Error(
@@ -472,7 +473,7 @@ export async function streamDocumentChat({
     {
       method: "POST",
 
-      headers: createHeaders(true),
+      headers: await createHeaders(true),
 
       body: JSON.stringify({
         question: normalizedQuestion,
@@ -545,7 +546,7 @@ export async function streamPdfAnalysis({
     {
       method: "POST",
 
-      headers: createHeaders(false),
+      headers: await createHeaders(false),
 
       body: formData,
 

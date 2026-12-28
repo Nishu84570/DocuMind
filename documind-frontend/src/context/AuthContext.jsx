@@ -1,4 +1,3 @@
-
 import {
   createContext,
   useContext,
@@ -6,333 +5,311 @@ import {
   useEffect,
   useCallback,
   useMemo,
+  useRef
 } from "react";
 
-import { authApi } from "../api/api";
+import toast from "react-hot-toast";
+
+import {
+  authApi,
+  USER_KEY,
+  REMEMBER_KEY,
+  getToken,
+  getFreshToken,
+  storeAuthentication,
+  clearSession,
+  getRememberedSession,
+  rememberSession,
+  forgetRememberedSession
+} from "../api/api";
 
 const AuthContext = createContext(null);
 
-const TOKEN_KEY = "documind_token";
-const USER_KEY = "documind_user";
-
-/* ==========================================
-   SESSION HELPERS
-   ========================================== */
-
 function getStoredUser() {
   try {
-    const storedUser =
-      sessionStorage.getItem(USER_KEY);
-
-    return storedUser
-      ? JSON.parse(storedUser)
-      : null;
+    return JSON.parse(sessionStorage.getItem(USER_KEY) || "null");
   } catch {
     return null;
   }
 }
 
-function getStoredToken() {
-  return sessionStorage.getItem(TOKEN_KEY);
-}
-
-function clearAuthStorage() {
-  sessionStorage.removeItem(TOKEN_KEY);
-  sessionStorage.removeItem(USER_KEY);
-}
-
-function normalizeResponse(response) {
-  return response?.data ?? response;
-}
-
-/* ==========================================
-   AUTH PROVIDER
-   ========================================== */
-
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(
-    () => getStoredUser()
-  );
 
-  const [token, setToken] = useState(
-    () => getStoredToken()
-  );
-
+  const [user, setUser] = useState(getStoredUser);
+  const [token, setToken] = useState(getToken);
   const [loading, setLoading] = useState(true);
+  const [sessionError, setSessionError] = useState("");
 
-  const [sessionError, setSessionError] =
-    useState("");
+  const revision = useRef(0);
 
-  /* ==========================================
-     SAVE AUTHENTICATION
-     ========================================== */
+  const acceptAuthentication = useCallback(response => {
 
-  const saveAuthentication = useCallback(
-    (response) => {
-      const data = normalizeResponse(response);
+    const authenticatedUser = storeAuthentication(response);
 
-      if (!data?.token) {
-        throw new Error(
-          "Authentication token was not returned by the backend."
-        );
-      }
+    setUser(authenticatedUser);
+    setToken(getToken());
+    setSessionError("");
+    setLoading(false);
 
-      const authenticatedUser = {
-        id: data.userId,
-        userId: data.userId,
-        fullName: data.fullName,
-        name: data.fullName,
-        email: data.email,
-        role: data.role || "USER",
-      };
+    return authenticatedUser;
+  }, []);
 
-      sessionStorage.setItem(
-        TOKEN_KEY,
-        data.token
-      );
+  const resetLocal = useCallback(() => {
 
-      sessionStorage.setItem(
-        USER_KEY,
-        JSON.stringify(authenticatedUser)
-      );
-
-      setToken(data.token);
-      setUser(authenticatedUser);
-      setSessionError("");
-      setLoading(false);
-
-      return authenticatedUser;
-    },
-    []
-  );
-
-  /* ==========================================
-     LOGIN
-     Supports object and positional arguments
-     ========================================== */
-
-  const login = useCallback(
-    async (credentials, password) => {
-      const payload =
-        typeof credentials === "string"
-          ? {
-              email: credentials,
-              password,
-            }
-          : credentials;
-
-      if (!payload?.email || !payload?.password) {
-        throw new Error(
-          "Email and password are required."
-        );
-      }
-
-      const response = await authApi.login({
-        email: payload.email.trim().toLowerCase(),
-        password: payload.password,
-      });
-
-      return saveAuthentication(response);
-    },
-    [saveAuthentication]
-  );
-
-  /* ==========================================
-     REGISTER
-     ========================================== */
-
-  const register = useCallback(
-    async (details, email, password) => {
-      const payload =
-        typeof details === "string"
-          ? {
-              fullName: details,
-              email,
-              password,
-            }
-          : details;
-
-      const fullName =
-        payload?.fullName || payload?.name;
-
-      if (
-        !fullName ||
-        !payload?.email ||
-        !payload?.password
-      ) {
-        throw new Error(
-          "Full name, email and password are required."
-        );
-      }
-
-      const response = await authApi.register({
-        fullName: fullName.trim(),
-        email: payload.email.trim().toLowerCase(),
-        password: payload.password,
-      });
-
-      return saveAuthentication(response);
-    },
-    [saveAuthentication]
-  );
-
-  /* ==========================================
-     LOGOUT
-     ========================================== */
-
-  const logout = useCallback(() => {
-    clearAuthStorage();
+    clearSession();
 
     setUser(null);
     setToken(null);
     setSessionError("");
     setLoading(false);
+
   }, []);
 
-  /* ==========================================
-     RESTORE SESSION
-     ========================================== */
+  const login = useCallback(async (credentials, password) => {
+
+    const payload = typeof credentials === "string"
+      ? { email: credentials, password }
+      : credentials;
+
+    if (!payload?.email || !payload?.password) {
+      throw new Error("Email and password are required.");
+    }
+
+    const response = await authApi.login({
+      email: payload.email.trim().toLowerCase(),
+      password: payload.password
+    });
+
+    revision.current += 1;
+
+    const authenticatedUser = acceptAuthentication(response);
+
+    rememberSession();
+
+    return authenticatedUser;
+
+  }, [acceptAuthentication]);
+
+  const register = useCallback(async (details, email, password) => {
+
+    const payload = typeof details === "string"
+      ? { fullName: details, email, password }
+      : details;
+
+    const fullName = payload?.fullName || payload?.name;
+
+    if (!fullName || !payload?.email || !payload?.password) {
+      throw new Error("Full name, email and password are required.");
+    }
+
+    const response = await authApi.register({
+      fullName: fullName.trim(),
+      email: payload.email.trim().toLowerCase(),
+      password: payload.password
+    });
+
+    revision.current += 1;
+
+    const authenticatedUser = acceptAuthentication(response);
+
+    rememberSession();
+
+    return authenticatedUser;
+
+  }, [acceptAuthentication]);
 
   const restoreSession = useCallback(async () => {
-    const storedToken = getStoredToken();
+
+    const current = ++revision.current;
+    const marker = getRememberedSession();
+    const storedToken = getToken();
 
     setLoading(true);
     setSessionError("");
 
-    if (!storedToken) {
-      logout();
+    if (!marker && !storedToken) {
+      resetLocal();
       return;
     }
 
     try {
-      const response = await authApi.me();
-      const profile = normalizeResponse(response);
+      if (marker) {
 
-      if (getStoredToken() !== storedToken) {
-        return;
-      }
+        const response = await authApi.refresh();
 
-      if (profile?.authenticated !== true) {
-        logout();
-        return;
-      }
+        if (
+          current !== revision.current ||
+          getRememberedSession() !== marker
+        ) return;
 
-      const storedUser = getStoredUser();
+        acceptAuthentication(response);
 
-      const restoredUser = {
-        ...storedUser,
-        email: profile.email || storedUser?.email,
-        fullName:
-          storedUser?.fullName ||
-          profile.fullName ||
-          profile.email?.split("@")[0] ||
-          "User",
-        role: storedUser?.role || "USER",
-      };
-
-      restoredUser.name = restoredUser.fullName;
-
-      sessionStorage.setItem(
-        USER_KEY,
-        JSON.stringify(restoredUser)
-      );
-
-      setToken(storedToken);
-      setUser(restoredUser);
-    } catch (error) {
-      if (getStoredToken() !== storedToken) {
-        return;
-      }
-
-      if (
-        error.status === 401 ||
-        error.status === 403
-      ) {
-        logout();
       } else {
+
+        // Compatibility with sessions created before the upgrade.
+        const response = await authApi.me();
+        const profile = response?.data ?? response;
+
+        if (current !== revision.current) return;
+
+        if (profile?.authenticated !== true) {
+          resetLocal();
+          return;
+        }
+
+        const saved = getStoredUser();
+
+        const restored = {
+          ...saved,
+          email: profile.email || saved?.email,
+          fullName: saved?.fullName || profile.email?.split("@")[0] || "User",
+          role: saved?.role || "USER"
+        };
+
+        restored.name = restored.fullName;
+
+        sessionStorage.setItem(USER_KEY, JSON.stringify(restored));
+
+        setUser(restored);
+        setToken(getToken());
+      }
+
+    } catch (error) {
+
+      if (current !== revision.current) return;
+
+      if ([401, 403].includes(error?.status)) {
+        forgetRememberedSession(marker);
+        resetLocal();
+      } else {
+        // Temporary backend errors must not destroy remembered sessions.
         setSessionError(
-          error.message ||
-            "Unable to verify your session."
+          error.message || "Unable to connect to your workspace."
         );
       }
+
     } finally {
-      if (getStoredToken() === storedToken) {
-        setLoading(false);
+
+      if (current === revision.current) setLoading(false);
+    }
+
+  }, [acceptAuthentication, resetLocal]);
+
+  const logout = useCallback(async () => {
+
+    const current = ++revision.current;
+
+    forgetRememberedSession();
+    clearSession();
+
+    setUser(null);
+    setToken(null);
+    setSessionError("");
+    setLoading(true);
+
+    try {
+
+      await authApi.logout();
+
+    } catch {
+
+      toast.error(
+        "Signed out locally. The server could not confirm session revocation."
+      );
+
+    } finally {
+
+      if (current === revision.current) setLoading(false);
+    }
+
+  }, []);
+
+  useEffect(() => {
+
+    function onRenewed(event) {
+      if (getRememberedSession() && event.detail?.token) {
+        acceptAuthentication(event.detail);
       }
     }
-  }, [logout]);
 
-  /* ==========================================
-     INITIAL SESSION CHECK
-     ========================================== */
+    function onUnauthorized() {
+      if (getRememberedSession()) {
+        restoreSession();
+      } else {
+        revision.current += 1;
+        resetLocal();
+      }
+    }
 
-  useEffect(() => {
+    function onStorage(event) {
+
+      if (event.key !== REMEMBER_KEY && event.key !== null) return;
+
+      revision.current += 1;
+
+      clearSession();
+      setUser(null);
+      setToken(null);
+
+      if (getRememberedSession()) {
+        restoreSession();
+      } else {
+        resetLocal();
+      }
+    }
+
+    function onVisible() {
+      if (document.visibilityState === "visible" && getRememberedSession()) {
+        getFreshToken().catch(() => {});
+      }
+    }
+
+    window.addEventListener("documind:session-renewed", onRenewed);
+    window.addEventListener("documind:unauthorized", onUnauthorized);
+    window.addEventListener("storage", onStorage);
+    document.addEventListener("visibilitychange", onVisible);
+
     restoreSession();
-  }, [restoreSession]);
-
-  /* ==========================================
-     UNAUTHORIZED EVENT
-     ========================================== */
-
-  useEffect(() => {
-    window.addEventListener(
-      "documind:unauthorized",
-      logout
-    );
 
     return () => {
-      window.removeEventListener(
-        "documind:unauthorized",
-        logout
-      );
+
+      revision.current += 1;
+
+      window.removeEventListener("documind:session-renewed", onRenewed);
+      window.removeEventListener("documind:unauthorized", onUnauthorized);
+      window.removeEventListener("storage", onStorage);
+      document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [logout]);
 
-  /* ==========================================
-     CONTEXT VALUE
-     ========================================== */
+  }, [acceptAuthentication, restoreSession, resetLocal]);
 
-  const value = useMemo(
-    () => ({
-      user,
-      token,
-      loading,
-      sessionError,
+  const value = useMemo(() => ({
 
-      isAuthenticated: Boolean(
-        user && token && !sessionError
-      ),
+    user,
+    token,
+    loading,
+    sessionError,
 
-      authenticated: Boolean(
-        user && token && !sessionError
-      ),
+    isAuthenticated: Boolean(user && token && !sessionError),
+    authenticated: Boolean(user && token && !sessionError),
 
-      login,
-      register,
-      logout,
+    login,
+    register,
+    logout,
 
-      // Compatibility aliases
-      loginUser: login,
-      registerUser: register,
-      signIn: login,
-      signUp: register,
-      signOut: logout,
+    loginUser: login,
+    registerUser: register,
+    signIn: login,
+    signUp: register,
+    signOut: logout,
 
-      currentUser: user,
+    currentUser: user,
+    restoreSession
 
-      restoreSession,
-    }),
-    [
-      user,
-      token,
-      loading,
-      sessionError,
-      login,
-      register,
-      logout,
-      restoreSession,
-    ]
-  );
+  }), [
+    user, token, loading, sessionError,
+    login, register, logout, restoreSession
+  ]);
 
   return (
     <AuthContext.Provider value={value}>
@@ -341,17 +318,11 @@ export function AuthProvider({ children }) {
   );
 }
 
-/* ==========================================
-   CUSTOM AUTH HOOK
-   ========================================== */
-
 export function useAuth() {
   const context = useContext(AuthContext);
 
   if (!context) {
-    throw new Error(
-      "useAuth must be used inside AuthProvider."
-    );
+    throw new Error("useAuth must be used inside AuthProvider.");
   }
 
   return context;

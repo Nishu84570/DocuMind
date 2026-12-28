@@ -214,3 +214,14 @@ CREATE INDEX IF NOT EXISTS idx_support_conversation_turns
         conversation_id,
         id DESC
     );
+
+
+CREATE TABLE IF NOT EXISTS auth_remember_sessions (
+    token_hash VARCHAR(64) PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    expires_at TIMESTAMPTZ NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_auth_remember_expiry
+    ON auth_remember_sessions(expires_at);

@@ -19,173 +19,350 @@ const api = axios.create({
 });
 
 /* ==========================================
-   SESSION HELPERS
+   PERSISTENT SESSION HELPERS
    ========================================== */
+
+export const REMEMBER_KEY = "documind_remembered_session";
 
 export function getToken() {
   return sessionStorage.getItem(TOKEN_KEY);
 }
 
+export function getRememberedSession() {
+  try {
+    return localStorage.getItem(REMEMBER_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function rememberSession() {
+  try {
+    // Non-secret marker only. Credentials remain in the HttpOnly cookie.
+    localStorage.setItem(REMEMBER_KEY, crypto.randomUUID());
+  } catch {
+    // Current-tab authentication still works.
+  }
+}
+
+export function forgetRememberedSession(expected) {
+  try {
+    if (expected === undefined || getRememberedSession() === expected) {
+      localStorage.removeItem(REMEMBER_KEY);
+    }
+  } catch {}
+}
+
 export function clearSession() {
   sessionStorage.removeItem(TOKEN_KEY);
-
   sessionStorage.removeItem(USER_KEY);
+}
+
+export function storeAuthentication(response) {
+  const data = response?.data ?? response;
+
+  if (!data?.token || !data?.email) {
+    throw new Error("Invalid authentication response.");
+  }
+
+  const user = {
+    id: data.userId,
+    userId: data.userId,
+    email: data.email,
+    fullName: data.fullName || data.email.split("@")[0],
+    name: data.fullName || data.email.split("@")[0],
+    role: data.role || "USER"
+  };
+
+  sessionStorage.setItem(TOKEN_KEY, data.token);
+  sessionStorage.setItem(USER_KEY, JSON.stringify(user));
+
+  return user;
+}
+
+function publicEndpoint(url = "") {
+  return [
+    "/auth/login", "/auth/register", "/auth/refresh",
+    "/auth/logout", "/health"
+  ].some(path => url.includes(path));
+}
+
+function sessionExpired() {
+  const error = new Error("Your session has expired. Please sign in again.");
+  error.status = 401;
+  return error;
+}
+
+function transient(error) {
+  return [502, 503, 504].includes(error?.status)
+    || ["ERR_NETWORK", "ECONNABORTED", "ETIMEDOUT"].includes(error?.code);
+}
+
+/* Backend startup readiness: only when explicitly needed. */
+
+let readinessJob = null;
+let readyAt = 0;
+
+export async function waitForBackend(force = false) {
+  if (!force && Date.now() - readyAt < 5000) return;
+  if (readinessJob) return readinessJob;
+
+  readinessJob = (async () => {
+    const deadline = Date.now() + 90000;
+
+    while (Date.now() < deadline) {
+      try {
+        const { data } = await api.get("/health", {
+          timeout: Math.min(8000, Math.max(1000, deadline - Date.now()))
+        });
+
+        if (data?.status === "UP") {
+          readyAt = Date.now();
+          return;
+        }
+      } catch (error) {
+        if ([400, 401, 403, 404].includes(error?.status)) throw error;
+      }
+
+      if (Date.now() < deadline) {
+        await new Promise(resolve => setTimeout(resolve, 1500));
+      }
+    }
+
+    const error = new Error(
+      "The server is still starting. Please try again shortly."
+    );
+
+    error.status = 503;
+    throw error;
+  })();
+
+  try {
+    return await readinessJob;
+  } finally {
+    readinessJob = null;
+  }
+}
+
+/* Silent renewal. Concurrent requests share a single renewal. */
+
+let renewal = null;
+
+async function refresh() {
+  const marker = getRememberedSession();
+
+  if (!marker) throw sessionExpired();
+
+  if (renewal?.marker === marker) {
+    return renewal.promise;
+  }
+
+  const job = (async () => {
+    try {
+      await waitForBackend();
+
+      const { data } = await api.post(
+        "/auth/refresh", null, {
+          withCredentials: true,
+          headers: { "X-DocuMind-Session": "1" },
+          timeout: 30000
+        }
+      );
+
+      if (getRememberedSession() !== marker) {
+        throw new Error("Authentication session changed.");
+      }
+
+      storeAuthentication(data);
+
+      window.dispatchEvent(new CustomEvent(
+        "documind:session-renewed", { detail: data }
+      ));
+
+      return data;
+
+    } catch (error) {
+      if (
+        [401, 403].includes(error?.status) &&
+        getRememberedSession() === marker
+      ) {
+        forgetRememberedSession(marker);
+        clearSession();
+
+        window.dispatchEvent(
+          new CustomEvent("documind:unauthorized")
+        );
+      }
+
+      throw error;
+    }
+  })();
+
+  renewal = { marker, promise: job };
+
+  try {
+    return await job;
+  } finally {
+    if (renewal?.promise === job) renewal = null;
+  }
+}
+
+export async function getFreshToken() {
+  const token = getToken();
+
+  if (!getRememberedSession()) return token;
+
+  let expiresSoon = !token;
+
+  if (token) {
+    try {
+      const encoded = token.split(".")[1]
+        .replace(/-/g, "+").replace(/_/g, "/");
+
+      const claims = JSON.parse(atob(encoded));
+      expiresSoon = !claims.exp || claims.exp * 1000 <= Date.now() + 60000;
+    } catch {
+      expiresSoon = true;
+    }
+  }
+
+  if (expiresSoon) {
+    await refresh();
+    return getToken();
+  }
+
+  return token;
 }
 
 /* ==========================================
    JWT REQUEST INTERCEPTOR
    ========================================== */
 
-api.interceptors.request.use(
-  (config) => {
-    const token = getToken();
+api.interceptors.request.use(async config => {
 
-    const url = config.url || "";
+  if (publicEndpoint(config.url)) return config;
 
-    const isPublicAuth =
-      url.includes("/auth/login") ||
-      url.includes("/auth/register");
+  const marker = getRememberedSession();
+  const token = await getFreshToken();
 
-    if (token && !isPublicAuth) {
-      config.headers.Authorization =
-        `Bearer ${token}`;
-    }
+  if (marker !== getRememberedSession()) {
+    throw new Error("Authentication session changed.");
+  }
 
-    return config;
-  },
+  config._documindMarker = marker;
 
-  (error) => Promise.reject(error)
-);
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+
+  return config;
+});
 
 /* ==========================================
    RESPONSE ERROR HANDLING
    ========================================== */
 
 api.interceptors.response.use(
-  (response) => response,
+  response => response,
+  async error => {
 
-  async (error) => {
+    if (!error?.isAxiosError) {
+      return Promise.reject(error);
+    }
 
     const status = error.response?.status;
+    const config = error.config;
+    const isPublic = publicEndpoint(config?.url);
 
-    let data = error.response?.data;
+    if (status === 401 && !isPublic && config) {
 
-    /* ======================================
-       HANDLE BLOB ERROR RESPONSES
-       ====================================== */
+      const marker = getRememberedSession();
 
-    if (data instanceof Blob) {
-      try {
-
-        const text = await data.text();
-
+      if (
+        marker &&
+        marker === config._documindMarker &&
+        !config._documindRetried
+      ) {
         try {
+          const current = getToken();
+          const previous = config.headers?.Authorization;
 
-          data = JSON.parse(text);
+          if (!current || previous === `Bearer ${current}`) {
+            await refresh();
+          }
 
-        } catch {
+          if (getRememberedSession() !== marker) {
+            throw new Error("Authentication session changed.");
+          }
 
-          data = { message: text };
+          config._documindRetried = true;
 
+          return api.request(config);
+
+        } catch (renewError) {
+          return Promise.reject(renewError);
         }
+      }
 
-      } catch {
+      if (marker === config._documindMarker) {
+        forgetRememberedSession(marker);
+        clearSession();
 
-        data = null;
-
+        window.dispatchEvent(
+          new CustomEvent("documind:unauthorized")
+        );
       }
     }
 
-    const url = error.config?.url || "";
+    let data = error.response?.data;
 
-    const isPublicAuth =
-      url.includes("/auth/login") ||
-      url.includes("/auth/register");
-
-    /* ======================================
-       HANDLE EXPIRED AUTHENTICATION
-       ====================================== */
-
-    if (status === 401 && !isPublicAuth) {
-
-      clearSession();
-
-      window.dispatchEvent(
-        new CustomEvent("documind:unauthorized")
-      );
+    if (data instanceof Blob) {
+      try {
+        const raw = await data.text();
+        try { data = JSON.parse(raw); }
+        catch { data = { message: raw }; }
+      } catch {
+        data = null;
+      }
     }
-
-    /* ======================================
-       HTTP ERROR MESSAGES
-       ====================================== */
 
     const messages = {
       400: "Invalid request.",
-
       401: "Authentication required.",
-
       403: "Access denied.",
-
       404: "Requested resource was not found.",
-
       409: "Request conflicts with the current resource state.",
-
       413: "Uploaded file is too large.",
-
       422: "Document content could not be processed.",
-
-      429: "AI request limit reached.",
-
+      429: "Request limit reached.",
       500: "Internal server error.",
-
-      502: "AI service request failed.",
-
-      503: "Service temporarily unavailable.",
-
-      504: "AI service timed out.",
+      502: "Server temporarily unavailable.",
+      503: "Server temporarily unavailable.",
+      504: "Server response timed out."
     };
 
-    let message =
-      data?.message ||
-      data?.detail ||
-      messages[status] ||
-      "Something went wrong.";
+    let message = data?.message || data?.detail
+      || messages[status] || "Something went wrong.";
 
-    /* ======================================
-       NETWORK AND CANCELLATION ERRORS
-       ====================================== */
-
-    if (error.code === "ERR_CANCELED") {
-
-      message = "Request cancelled.";
-
-    } else if (
-      error.code === "ECONNABORTED" ||
-      error.code === "ETIMEDOUT"
-    ) {
-
-      message = "Request timed out.";
-
-    } else if (!error.response) {
-
-      message =
-        "Network request failed. Check backend connectivity and server logs.";
-
+    if (isPublic && [502, 503, 504].includes(status)) {
+      message = "The server is temporarily unavailable. Please try again shortly.";
     }
 
-    /* ======================================
-       NORMALIZED ERROR
-       ====================================== */
+    if (error.code === "ERR_CANCELED") {
+      message = "Request cancelled.";
+    } else if (["ECONNABORTED", "ETIMEDOUT"].includes(error.code)) {
+      message = "The server is taking longer than expected. Please try again.";
+    } else if (!error.response) {
+      message = "Unable to connect to the server. Check your connection.";
+    }
 
-    const normalizedError = new Error(message);
+    const normalized = new Error(message);
 
-    normalizedError.status = status;
+    normalized.status = status;
+    normalized.details = data;
+    normalized.code = error.code;
 
-    normalizedError.details = data;
-
-    normalizedError.code = error.code;
-
-    return Promise.reject(normalizedError);
+    return Promise.reject(normalized);
   }
 );
 
@@ -193,67 +370,89 @@ api.interceptors.response.use(
    AUTHENTICATION
    ========================================== */
 
+const authOptions = {
+  withCredentials: true,
+  timeout: 30000
+};
+
 async function login(credentials, password) {
 
-  const payload =
-    typeof credentials === "string"
-      ? {
-          email: credentials,
-          password,
-        }
-      : credentials;
+  const payload = typeof credentials === "string"
+    ? { email: credentials, password }
+    : credentials;
 
-  const response = await api.post(
-    "/auth/login",
-    payload
-  );
+  await waitForBackend();
 
-  return response.data;
+  try {
+    return (await api.post("/auth/login", payload, authOptions)).data;
+  } catch (error) {
+    if (!transient(error)) throw error;
+
+    await waitForBackend(true);
+
+    return (await api.post("/auth/login", payload, authOptions)).data;
+  }
 }
 
 async function register(details, email, password) {
 
-  const payload =
-    typeof details === "string"
-      ? {
-          fullName: details,
-          email,
-          password,
-        }
-      : details;
+  const payload = typeof details === "string"
+    ? { fullName: details, email, password }
+    : details;
 
-  const response = await api.post(
-    "/auth/register",
-    payload
-  );
+  await waitForBackend();
 
-  return response.data;
+  try {
+    return (await api.post("/auth/register", payload, authOptions)).data;
+  } catch (error) {
+    if (!transient(error)) throw error;
+
+    // A gateway failure can hide a successful registration.
+    // Check credentials instead of blindly submitting registration again.
+    await waitForBackend(true);
+
+    try {
+      return (await api.post("/auth/login", {
+        email: payload.email,
+        password: payload.password
+      }, authOptions)).data;
+    } catch (loginError) {
+      if (transient(loginError)) throw loginError;
+
+      throw new Error(
+        "Registration could not be confirmed. Please try signing in or submit registration again."
+      );
+    }
+  }
 }
 
 async function me() {
-
-  const response = await api.get("/auth/me");
-
-  return response.data;
+  await waitForBackend();
+  return (await api.get("/auth/me")).data;
 }
 
-/* ==========================================
-   AUTHENTICATION API EXPORTS
-   ========================================== */
+async function logout() {
+  await waitForBackend();
+
+  await api.post("/auth/logout", null, {
+    ...authOptions,
+    headers: { "X-DocuMind-Session": "1" }
+  });
+}
 
 export const authApi = {
   login,
   register,
   me,
-
+  refresh,
+  logout,
   loginUser: login,
   registerUser: register,
-
   signIn: login,
   signUp: register,
-
-  getProfile: me,
+  getProfile: me
 };
+
 
 /* ==========================================
    MULTIPART HELPERS
